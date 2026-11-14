@@ -17,7 +17,7 @@ export default function WatchRoomPage() {
   const router = useRouter();
 
   return (
-    <main className="w-screen h-screen bg-haven-canvas flex items-center justify-center p-2.5 lg:p-3 select-none overflow-hidden">
+    <main className="w-screen h-screen bg-haven-canvas flex items-center justify-center p-2 lg:p-2.5 select-none overflow-hidden">
       <div className="w-full h-full flex gap-2.5 lg:gap-3 overflow-hidden">
         <HavenGlobalSidebar
           activeSection="hangout"
