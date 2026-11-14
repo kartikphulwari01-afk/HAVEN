@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { HangoutHero } from "./HangoutHero";
 import { WatchTogetherCard } from "./WatchTogetherCard";
 import { ListenTogetherCard } from "./ListenTogetherCard";
 import { MoreWaysToHangout } from "./MoreWaysToHangout";
-import { WatchTogetherPlaceholderModal } from "./WatchTogetherPlaceholderModal";
 
 export function HangoutView() {
-  const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
+  const router = useRouter();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -38,8 +38,10 @@ export function HangoutView() {
 
       {/* 2. Feature Cards Grid: Watch Together & Listen Together */}
       <div className="w-full flex-1 flex flex-col md:flex-row gap-3 sm:gap-3.5 lg:gap-4 min-h-0">
-        {/* Watch Together Card (Primary) */}
-        <WatchTogetherCard onOpenRoomNotice={() => setIsWatchModalOpen(true)} />
+        {/* Watch Together Card (Primary) - Navigates to Watch Together Lobby */}
+        <WatchTogetherCard
+          onOpenRoomNotice={() => router.push("/hangout/watch-together")}
+        />
 
         {/* Listen Together Card (Secondary, Coming Soon) */}
         <ListenTogetherCard
@@ -51,12 +53,6 @@ export function HangoutView() {
 
       {/* 3. Bottom Information Panel */}
       <MoreWaysToHangout />
-
-      {/* 4. Watch Together In-Development Placeholder Modal */}
-      <WatchTogetherPlaceholderModal
-        isOpen={isWatchModalOpen}
-        onClose={() => setIsWatchModalOpen(false)}
-      />
     </div>
   );
 }

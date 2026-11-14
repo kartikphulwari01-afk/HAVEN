@@ -1,0 +1,39 @@
+"use client";
+
+import React, { Suspense } from "react";
+import { useRouter } from "next/navigation";
+import { HavenGlobalSidebar } from "@/components/navigation/HavenGlobalSidebar";
+import { ChooseContentView } from "@/components/watch/ChooseContentView";
+
+function ChooseContentLoading() {
+  return (
+    <div className="flex-1 h-full bg-[#100C22] rounded-[24px] lg:rounded-[32px] flex items-center justify-center text-white/50">
+      Loading...
+    </div>
+  );
+}
+
+export default function ChooseContentPage() {
+  const router = useRouter();
+
+  return (
+    <main className="w-screen h-screen bg-haven-canvas flex items-center justify-center p-2.5 lg:p-3 select-none overflow-hidden">
+      <div className="w-full h-full flex gap-2.5 lg:gap-3 overflow-hidden">
+        <HavenGlobalSidebar
+          activeSection="hangout"
+          onNavigate={(sec) => {
+            if (sec === "chats") router.push("/");
+            else router.push("/" + sec);
+          }}
+          onCameraClick={() => alert("[Demonstration Action] Camera quick snap preview")}
+          onNotificationClick={() => alert("[Demonstration Action] Notifications opened")}
+          onSettingsClick={() => alert("[Demonstration Action] Settings opened")}
+          onProfileClick={() => alert("[Demonstration Action] Viewing profile of @kartikphulwari")}
+        />
+        <Suspense fallback={<ChooseContentLoading />}>
+          <ChooseContentView />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
