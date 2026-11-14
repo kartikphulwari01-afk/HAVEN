@@ -60,6 +60,13 @@ const ROOM_PARTICIPANTS = [
     isHost: false,
   },
   {
+    id: "ritvik",
+    name: "Ritvik",
+    avatar: "/images/ritvik.jpg",
+    statusText: "Online",
+    isHost: false,
+  },
+  {
     id: "riya",
     name: "Riya",
     avatar: "/images/riya.jpg",
@@ -71,13 +78,6 @@ const ROOM_PARTICIPANTS = [
     name: "Ishita",
     avatar: "/images/ishita.jpg",
     statusText: "In a room",
-    isHost: false,
-  },
-  {
-    id: "ritvik",
-    name: "Ritvik",
-    avatar: "/images/ritvik.jpg",
-    statusText: "Online",
     isHost: false,
   },
 ];
@@ -159,7 +159,7 @@ export function ActiveWatchRoomView() {
 
   // UI Visibility States
   const [showControls, setShowControls] = useState<boolean>(true);
-  const [showPrismSettings, setShowPrismSettings] = useState<boolean>(true); // default open matching mockup
+  const [showPrismSettings, setShowPrismSettings] = useState<boolean>(false); // Closed by default in normal playback
   const [activePrismTab, setActivePrismTab] = useState<
     "quality" | "captions" | "settings" | "speed" | "audio"
   >("settings");
@@ -476,18 +476,18 @@ export function ActiveWatchRoomView() {
     <div
       ref={roomContainerRef}
       onMouseMove={resetControlsTimer}
-      className="flex-1 h-full bg-[#0B0718] rounded-[24px] lg:rounded-[30px] flex flex-col p-3 sm:p-3.5 lg:p-4 gap-2.5 overflow-hidden relative select-none shadow-[0_0_50px_rgba(118,85,255,0.15)] border border-[#7655FF]/35"
+      className="flex-1 h-full bg-[#0B0718] rounded-[24px] lg:rounded-[30px] flex flex-col p-4 lg:p-5 gap-3.5 overflow-hidden relative select-none shadow-[0_0_50px_rgba(118,85,255,0.18)] border border-[#7655FF]/40"
       style={{
         backgroundImage:
-          "radial-gradient(circle at 10% 20%, rgba(118,85,255,0.12) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(255,114,158,0.08) 0%, transparent 50%)",
+          "radial-gradient(circle at 10% 20%, rgba(118,85,255,0.14) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(255,114,158,0.10) 0%, transparent 50%)",
       }}
     >
       {/* =========================================================================
-          1. TOP NAVIGATION & ROOM METADATA STRIP (Target: ~38px)
+          1. TOP NAVIGATION & ROOM METADATA STRIP (Reference Target: ~56-60px)
       ========================================================================= */}
-      <header className="w-full h-9 flex items-center justify-between gap-3 flex-shrink-0">
+      <header className="w-full h-14 min-h-[56px] flex items-center justify-between gap-4 flex-shrink-0">
         {/* Left: Back Circle Button + Breadcrumb */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <button
             onClick={() =>
               router.push(
@@ -496,38 +496,38 @@ export function ActiveWatchRoomView() {
                 )}`
               )
             }
-            className="w-8 h-8 rounded-full bg-[#18112C] border border-[#7655FF]/35 flex items-center justify-center text-white/75 hover:text-white hover:border-[#7655FF]/70 hover:bg-[#20153B] transition-all cursor-pointer shadow-[0_0_12px_rgba(118,85,255,0.15)] active:scale-95"
+            className="w-10 h-10 rounded-full bg-[#18112C] border border-[#7655FF]/40 flex items-center justify-center text-white/80 hover:text-white hover:border-[#7655FF]/80 hover:bg-[#20153B] transition-all cursor-pointer shadow-[0_0_15px_rgba(118,85,255,0.2)] active:scale-95"
             title="Back to Invite Friends"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4.5 h-4.5" />
           </button>
-          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wider">
-            <span className="text-[#A78BFA]/60">HANGOUT</span>
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider">
+            <span className="text-[#A78BFA]/70">HANGOUT</span>
             <span className="text-[#A78BFA]/40">/</span>
-            <span className="text-[#A78BFA]/60">WATCH TOGETHER</span>
+            <span className="text-[#A78BFA]/70">WATCH TOGETHER</span>
             <span className="text-[#A78BFA]/40">/</span>
-            <span className="text-white font-bold drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]">
+            <span className="text-white font-bold tracking-widest drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">
               WATCH ROOM
             </span>
           </div>
         </div>
 
         {/* Right: Room Controls & Presence */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {/* Private Room Badge */}
-          <div className="h-7.5 px-3 rounded-full bg-[#130D26]/90 border border-[#7655FF]/30 flex items-center gap-1.5 text-xs text-amber-300 font-medium">
+          <div className="h-9 px-4 rounded-full bg-[#130D26]/95 border border-[#7655FF]/40 flex items-center gap-2 text-xs text-amber-300 font-semibold shadow-sm">
             <Lock className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">Private Room</span>
+            <span>Private Room</span>
           </div>
 
           {/* Room Code Badge */}
           <button
             onClick={handleCopyCode}
-            className="h-7.5 px-3 rounded-full bg-[#130D26]/90 border border-[#7655FF]/30 flex items-center gap-1.5 text-xs text-white/90 font-bold hover:border-[#7655FF]/60 hover:bg-[#1A1236] transition-all cursor-pointer active:scale-95 group"
+            className="h-9 px-4 rounded-full bg-[#130D26]/95 border border-[#7655FF]/40 flex items-center gap-2 text-xs text-white font-bold hover:border-[#7655FF]/80 hover:bg-[#1A1236] transition-all cursor-pointer active:scale-95 group shadow-sm"
             title="Click to copy room code"
           >
             <span className="text-[#A78BFA] font-medium">#</span>
-            <span>{roomCode}</span>
+            <span className="tracking-wide">{roomCode}</span>
             {copiedCode ? (
               <Check className="w-3.5 h-3.5 text-[#DFFF68]" />
             ) : (
@@ -536,31 +536,31 @@ export function ActiveWatchRoomView() {
           </button>
 
           {/* Online Watcher Count */}
-          <div className="h-7.5 px-3 rounded-full bg-[#130D26]/90 border border-[#7655FF]/30 flex items-center gap-1.5 text-xs font-medium text-white/90">
-            <span className="w-2 h-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80] animate-pulse" />
+          <div className="h-9 px-4 rounded-full bg-[#130D26]/95 border border-[#7655FF]/40 flex items-center gap-2 text-xs font-semibold text-white shadow-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] shadow-[0_0_10px_#4ADE80] animate-pulse" />
             <span>4 Online</span>
           </div>
 
           {/* Invite Friends Button */}
           <button
             onClick={() => setShowInviteModal(true)}
-            className="h-7.5 px-3.5 rounded-full bg-[#20143E] hover:bg-[#2B1B54] border border-[#7655FF]/45 hover:border-[#7655FF]/70 flex items-center gap-1.5 text-xs font-semibold text-white transition-all cursor-pointer shadow-[0_0_15px_rgba(118,85,255,0.25)] active:scale-95"
+            className="h-9 px-4.5 rounded-full bg-[#20143E] hover:bg-[#2B1B54] border border-[#7655FF]/50 hover:border-[#7655FF]/80 flex items-center gap-2 text-xs font-bold text-white transition-all cursor-pointer shadow-[0_0_18px_rgba(118,85,255,0.3)] active:scale-95"
           >
             <UserPlus className="w-3.5 h-3.5 text-[#A78BFA]" />
-            <span className="hidden sm:inline">Invite Friends</span>
+            <span>Invite Friends</span>
           </button>
 
           {/* More Options Dropdown */}
           <div className="relative">
             <button
               onClick={() => setShowMoreMenu(!showMoreMenu)}
-              className="w-7.5 h-7.5 rounded-full bg-[#130D26]/90 border border-[#7655FF]/30 flex items-center justify-center text-white/70 hover:text-white hover:border-[#7655FF]/60 transition-all cursor-pointer active:scale-95"
+              className="w-9 h-9 rounded-full bg-[#130D26]/95 border border-[#7655FF]/40 flex items-center justify-center text-white/80 hover:text-white hover:border-[#7655FF]/80 transition-all cursor-pointer active:scale-95 shadow-sm"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
 
             {showMoreMenu && (
-              <div className="absolute right-0 top-9 w-48 bg-[#181032]/95 backdrop-blur-xl border border-[#7655FF]/45 rounded-xl shadow-2xl p-1.5 z-50 flex flex-col gap-1 text-xs text-white">
+              <div className="absolute right-0 top-11 w-52 bg-[#181032]/95 backdrop-blur-xl border border-[#7655FF]/50 rounded-xl shadow-2xl p-1.5 z-50 flex flex-col gap-1 text-xs text-white">
                 <button
                   onClick={() => {
                     handleCopyLink();
@@ -599,56 +599,56 @@ export function ActiveWatchRoomView() {
       </header>
 
       {/* =========================================================================
-          2. SELECTED CONTENT & SYNC STATUS STRIP (Target: ~56px)
+          2. SELECTED CONTENT & SYNC STATUS STRIP (Reference Target: ~94-95px)
       ========================================================================= */}
-      <section className="w-full h-14 rounded-[18px] lg:rounded-[20px] bg-[#120A24] border border-[#7655FF]/35 px-3 py-2 flex items-center justify-between relative overflow-hidden flex-shrink-0 shadow-[0_0_20px_rgba(118,85,255,0.12)]">
-        {/* Popcorn / Cinema Artwork Background on Right */}
+      <section className="w-full h-[94px] min-h-[94px] rounded-[22px] bg-[#120A24] border border-[#7655FF]/40 px-5 py-3 flex items-center justify-between relative overflow-hidden flex-shrink-0 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
+        {/* Brightly Lit Popcorn & Cinema Artwork Background on Right */}
         <div
-          className="absolute right-0 top-0 bottom-0 w-96 pointer-events-none opacity-85 bg-right bg-cover"
+          className="absolute right-0 top-0 bottom-0 w-[450px] pointer-events-none opacity-95 bg-right bg-cover"
           style={{
             backgroundImage: "url('/assets/hangout/room-settings-strip-bg.jpg')",
             maskImage:
-              "linear-gradient(to left, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to left, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
             WebkitMaskImage:
-              "linear-gradient(to left, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%)",
+              "linear-gradient(to left, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%)",
           }}
         />
 
-        {/* Left: Thumbnail + Title + Metadata */}
-        <div className="flex items-center gap-3 z-10 min-w-0">
-          {/* Thumbnail */}
-          <div className="w-16 h-10 rounded-lg overflow-hidden relative flex-shrink-0 border border-[#7655FF]/40 shadow-[0_0_10px_rgba(118,85,255,0.25)]">
+        {/* Left: 150x64 Thumbnail + Title + Metadata */}
+        <div className="flex items-center gap-4.5 z-10 min-w-0">
+          {/* Large 150x64 Thumbnail */}
+          <div className="w-[150px] h-[64px] rounded-xl overflow-hidden relative flex-shrink-0 border-2 border-[#7655FF]/50 shadow-[0_0_15px_rgba(118,85,255,0.35)]">
             <Image
               src={selectedItem.posterUrl || "/images/watch/last_train_home.jpg"}
               alt={selectedItem.title}
               fill
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-              <div className="w-5 h-5 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                <Play className="w-2.5 h-2.5 text-white fill-white ml-0.5" />
+            <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-black/40 border border-white/40 backdrop-blur-sm flex items-center justify-center shadow-lg">
+                <Play className="w-3.5 h-3.5 text-white fill-white ml-0.5" />
               </div>
             </div>
           </div>
 
           {/* Title & Metadata row */}
-          <div className="flex flex-col min-w-0">
-            <h1 className="text-sm sm:text-base font-bold text-white tracking-tight truncate drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+          <div className="flex flex-col min-w-0 gap-1">
+            <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate drop-shadow-[0_0_12px_rgba(255,255,255,0.3)]">
               {roomName || "Last Train Home — Watch Party"}
             </h1>
-            <div className="flex items-center gap-3 text-[11px] text-[#C4B5FD]/75">
-              <span className="flex items-center gap-1 font-medium">
-                <Film className="w-3 h-3 text-[#A78BFA]" />
+            <div className="flex items-center gap-3.5 text-xs text-[#C4B5FD]/85">
+              <span className="flex items-center gap-1.5 font-semibold text-white/90">
+                <Film className="w-3.5 h-3.5 text-[#A78BFA]" />
                 {selectedItem.categoryLabel || "Animation"}
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#A78BFA]" />
+              <span className="text-white/30">•</span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#A78BFA]" />
                 {selectedItem.duration || "12 min"}
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#A78BFA]" />
+              <span className="text-white/30">•</span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#A78BFA]" />
                 {selectedItem.releaseYear || "2024"}
               </span>
             </div>
@@ -656,34 +656,36 @@ export function ActiveWatchRoomView() {
         </div>
 
         {/* Right: Dynamic Synced Pill & Caption */}
-        <div className="flex items-center gap-3 z-10 pr-2">
-          <div className="h-7 px-3 rounded-full bg-[#DFFF68]/15 border border-[#DFFF68]/50 flex items-center gap-1.5 shadow-[0_0_14px_rgba(223,255,104,0.3)]">
-            <span className="w-2 h-2 rounded-full bg-[#DFFF68] shadow-[0_0_8px_#DFFF68] animate-pulse" />
-            <span className="text-xs font-bold text-[#DFFF68] tracking-wide">
+        <div className="flex items-center gap-4 z-10 pr-3">
+          <div className="h-8.5 px-4 rounded-full bg-[#DFFF68]/15 border border-[#DFFF68]/60 flex items-center gap-2 shadow-[0_0_16px_rgba(223,255,104,0.35)]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#DFFF68] shadow-[0_0_10px_#DFFF68] animate-pulse" />
+            <span className="text-xs font-bold text-[#DFFF68] tracking-wider uppercase">
               Synced
             </span>
           </div>
-          <span className="hidden md:inline text-xs text-[#C4B5FD]/85 font-medium drop-shadow">
+          <span className="hidden lg:inline text-sm text-[#C4B5FD]/95 font-medium drop-shadow-md">
             Everyone is watching together
           </span>
         </div>
       </section>
 
       {/* =========================================================================
-          3. MAIN CONTENT: THEATRE PLAYER (LEFT) & SOCIAL PANEL (RIGHT)
+          3. MAIN THEATRE SECTION: VIDEO COLUMN (72-73%) & SOCIAL PANEL (27-28%)
       ========================================================================= */}
-      <div className="flex-1 min-h-0 flex gap-3 overflow-hidden">
+      <div className="flex-1 min-h-[580px] flex gap-4 overflow-hidden">
         {/* -----------------------------------------------------------------------
-            LEFT COLUMN: CINEMATIC THEATRE PLAYER & REACTION STRIP
+            LEFT COLUMN (72-73%): CINEMATIC THEATRE PLAYER & REACTION STRIP
         ----------------------------------------------------------------------- */}
-        <div className="flex-[3] min-w-0 flex flex-col gap-2.5 h-full">
-          {/* Main Video Player Container */}
+        <div className="flex-1 min-w-0 flex flex-col gap-3.5 h-full">
+          {/* Main Video Player Container (Height: ~530-540px, Aspect ~1.85:1) */}
           <div
-            className={`flex-1 min-h-0 rounded-[22px] lg:rounded-[26px] bg-black border border-[#7655FF]/50 relative overflow-hidden flex items-center justify-center group ${
-              ambientGlow
-                ? "shadow-[0_0_35px_rgba(118,85,255,0.4),0_0_70px_rgba(255,114,158,0.2)]"
-                : "shadow-2xl"
-            }`}
+            className="flex-1 min-h-[480px] rounded-[24px] bg-black relative overflow-hidden flex items-center justify-center group"
+            style={{
+              border: "2px solid #7655FF",
+              boxShadow: ambientGlow
+                ? "0 0 35px rgba(118, 85, 255, 0.7), 0 0 70px rgba(255, 114, 158, 0.4), 0 0 100px rgba(118, 85, 255, 0.25), inset 0 0 25px rgba(118, 85, 255, 0.35)"
+                : "0 0 25px rgba(118, 85, 255, 0.4), inset 0 0 15px rgba(118, 85, 255, 0.2)",
+            }}
           >
             {/* Real HTML5 Video Element */}
             <video
@@ -700,46 +702,46 @@ export function ActiveWatchRoomView() {
 
             {/* Top-Right Corner Floating Utility Controls (PiP & Fullscreen) */}
             <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-              <div className="bg-[#0B0718]/65 backdrop-blur-md border border-white/15 rounded-full px-2.5 py-1 flex items-center gap-2 shadow-lg">
+              <div className="bg-[#0B0718]/70 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5 flex items-center gap-2.5 shadow-xl">
                 <button
                   onClick={togglePictureInPicture}
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
                   title="Picture in Picture"
                 >
-                  <PictureInPicture2 className="w-3.5 h-3.5" />
+                  <PictureInPicture2 className="w-4 h-4" />
                 </button>
                 <button
                   onClick={toggleFullscreen}
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
                   title="Fullscreen"
                 >
                   {isFullscreen ? (
-                    <Minimize2 className="w-3.5 h-3.5" />
+                    <Minimize2 className="w-4 h-4" />
                   ) : (
-                    <Maximize2 className="w-3.5 h-3.5" />
+                    <Maximize2 className="w-4 h-4" />
                   )}
                 </button>
               </div>
             </div>
 
             {/* Floating Live Reactions (Bottom-Left on Video) */}
-            <div className="absolute bottom-16 left-6 z-25 pointer-events-none flex flex-col items-start gap-2">
+            <div className="absolute bottom-20 left-7 z-25 pointer-events-none flex flex-col items-start gap-2">
               {/* Floating Hearts Animation */}
-              <div className="relative w-16 h-12 ml-6">
+              <div className="relative w-20 h-14 ml-8">
                 <span
-                  className="absolute bottom-0 left-2 text-base animate-bounce"
+                  className="absolute bottom-0 left-2 text-lg animate-bounce"
                   style={{ animationDuration: "1.8s" }}
                 >
                   ❤️
                 </span>
                 <span
-                  className="absolute bottom-4 left-6 text-sm animate-bounce"
+                  className="absolute bottom-5 left-8 text-base animate-bounce"
                   style={{ animationDuration: "2.3s" }}
                 >
                   ❤️
                 </span>
                 <span
-                  className="absolute bottom-7 left-1 text-xs animate-bounce"
+                  className="absolute bottom-9 left-2 text-sm animate-bounce"
                   style={{ animationDuration: "1.5s" }}
                 >
                   ❤️
@@ -749,9 +751,9 @@ export function ActiveWatchRoomView() {
               {activeFloatingReactions.map((reaction) => (
                 <div
                   key={reaction.id}
-                  className="flex items-center gap-2 bg-[#170E30]/90 backdrop-blur-md border border-[#FF729E]/45 rounded-full px-3 py-1 shadow-[0_0_20px_rgba(255,114,158,0.35)]"
+                  className="flex items-center gap-2.5 bg-[#170E30]/95 backdrop-blur-md border border-[#FF729E]/50 rounded-full px-4 py-1.5 shadow-[0_0_25px_rgba(255,114,158,0.45)]"
                 >
-                  <div className="w-5 h-5 rounded-full overflow-hidden border border-white/40 relative">
+                  <div className="w-6 h-6 rounded-full overflow-hidden border border-white/50 relative">
                     <Image
                       src={reaction.senderAvatar}
                       alt={reaction.senderName}
@@ -759,127 +761,138 @@ export function ActiveWatchRoomView() {
                       className="object-cover"
                     />
                   </div>
-                  <span className="text-xs font-semibold text-white">
+                  <span className="text-xs font-bold text-white tracking-wide">
                     {reaction.senderName} reacted
                   </span>
-                  <span className="text-sm">{reaction.emoji}</span>
+                  <span className="text-base">{reaction.emoji}</span>
                 </div>
               ))}
             </div>
 
             {/* ===================================================================
-                HAVEN PRISM CONTROLS (Center-Right Radial Dock + Curved Glass Panel)
+                HAVEN PRISM CONTROLS (Exact Signature Crescent Rail + Glass Panel)
             =================================================================== */}
             {showPrismSettings && (
-              <div className="absolute right-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-0 animate-in fade-in zoom-in-95 duration-300">
-                {/* 1. Curved Crescent Dock (Left side of panel) */}
-                <div className="flex flex-col items-center justify-between h-[230px] py-1 -mr-3.5 z-35">
-                  {/* HD Quality Node */}
+              <div className="absolute right-6 top-1/2 -translate-y-1/2 z-30 flex items-center animate-in fade-in zoom-in-95 duration-300">
+                {/* A. Orbital Crescent Control Dock (Left edge) */}
+                <div className="flex flex-col items-center justify-between h-[270px] -mr-4 z-35 relative py-2">
+                  {/* Crescent Backplate with luminous purple glow */}
+                  <div
+                    className="absolute inset-y-0 -left-3 right-2 pointer-events-none rounded-l-full border-l-2 border-y-2 border-[#FF729E]/50"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at right center, rgba(22,13,48,0.95) 0%, rgba(118,85,255,0.3) 70%, transparent 100%)",
+                      boxShadow: "-8px 0 25px rgba(118,85,255,0.4)",
+                    }}
+                  />
+
+                  {/* 1. HD / Quality Node */}
                   <button
                     onClick={() => setActivePrismTab("quality")}
-                    className={`w-8.5 h-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-md ${
+                    className={`w-[38px] h-[38px] rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-lg translate-x-2 ${
                       activePrismTab === "quality"
-                        ? "bg-[#7655FF] text-white shadow-[0_0_15px_#7655FF]"
-                        : "bg-[#180F33]/90 text-white/80 hover:text-white border border-[#7655FF]/40"
+                        ? "bg-[#7655FF] text-white shadow-[0_0_18px_#7655FF] ring-2 ring-white/60"
+                        : "bg-[#180F33]/95 text-white/80 hover:text-white border border-[#7655FF]/50"
                     }`}
                     title="Video Quality"
                   >
                     HD
                   </button>
 
-                  {/* CC Captions Node */}
+                  {/* 2. CC / Captions Node */}
                   <button
                     onClick={() => setActivePrismTab("captions")}
-                    className={`w-8.5 h-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-md ${
+                    className={`w-[38px] h-[38px] rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-lg translate-x-0.5 ${
                       activePrismTab === "captions"
-                        ? "bg-[#7655FF] text-white shadow-[0_0_15px_#7655FF]"
-                        : "bg-[#180F33]/90 text-white/80 hover:text-white border border-[#7655FF]/40"
+                        ? "bg-[#7655FF] text-white shadow-[0_0_18px_#7655FF] ring-2 ring-white/60"
+                        : "bg-[#180F33]/95 text-white/80 hover:text-white border border-[#7655FF]/50"
                     }`}
                     title="Captions & Subtitles"
                   >
                     CC
                   </button>
 
-                  {/* Settings Gear Node (Active / Master Center Node) */}
+                  {/* 3. Central Master Settings Gear Node (Outermost apex of the crescent curve) */}
                   <button
                     onClick={() => setActivePrismTab("settings")}
-                    className={`w-11 h-11 rounded-full flex items-center justify-center text-white transition-all cursor-pointer ${
+                    className={`w-[48px] h-[48px] rounded-full flex items-center justify-center text-white transition-all cursor-pointer -translate-x-3 z-40 ${
                       activePrismTab === "settings"
-                        ? "bg-gradient-to-tr from-[#7655FF] to-[#FF729E] shadow-[0_0_22px_rgba(118,85,255,0.8)] ring-2 ring-white/50 scale-105"
-                        : "bg-[#180F33]/90 text-white/70 hover:text-white border border-[#7655FF]/40"
+                        ? "bg-gradient-to-tr from-[#7655FF] to-[#FF729E] shadow-[0_0_28px_rgba(118,85,255,0.9),0_0_45px_rgba(255,114,158,0.6)] ring-2 ring-white/70 scale-110"
+                        : "bg-[#180F33]/95 text-white hover:text-white border border-[#7655FF]/50"
                     }`}
-                    title="Playback Settings"
+                    title="Master Playback Settings"
                   >
-                    <Settings className="w-5 h-5 animate-[spin_12s_linear_infinite]" />
+                    <Settings className="w-6 h-6 animate-[spin_12s_linear_infinite]" />
                   </button>
 
-                  {/* Speed Node */}
+                  {/* 4. Playback Speed Node */}
                   <button
                     onClick={() => setActivePrismTab("speed")}
-                    className={`w-8.5 h-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-md ${
+                    className={`w-[38px] h-[38px] rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-lg translate-x-0.5 ${
                       activePrismTab === "speed"
-                        ? "bg-[#7655FF] text-white shadow-[0_0_15px_#7655FF]"
-                        : "bg-[#180F33]/90 text-white/80 hover:text-white border border-[#7655FF]/40"
+                        ? "bg-[#7655FF] text-white shadow-[0_0_18px_#7655FF] ring-2 ring-white/60"
+                        : "bg-[#180F33]/95 text-white/80 hover:text-white border border-[#7655FF]/50"
                     }`}
                     title="Playback Speed"
                   >
-                    <Clock className="w-4 h-4" />
+                    <Clock className="w-4.5 h-4.5" />
                   </button>
 
-                  {/* Sliders / Advanced Audio Node */}
+                  {/* 5. Sliders / Advanced Node */}
                   <button
                     onClick={() => setActivePrismTab("audio")}
-                    className={`w-8.5 h-8.5 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-md ${
+                    className={`w-[38px] h-[38px] rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer shadow-lg translate-x-2 ${
                       activePrismTab === "audio"
-                        ? "bg-[#7655FF] text-white shadow-[0_0_15px_#7655FF]"
-                        : "bg-[#180F33]/90 text-white/80 hover:text-white border border-[#7655FF]/40"
+                        ? "bg-[#7655FF] text-white shadow-[0_0_18px_#7655FF] ring-2 ring-white/60"
+                        : "bg-[#180F33]/95 text-white/80 hover:text-white border border-[#7655FF]/50"
                     }`}
                     title="Advanced Audio & Cinema Glow"
                   >
-                    <Sliders className="w-4 h-4" />
+                    <Sliders className="w-4.5 h-4.5" />
                   </button>
                 </div>
 
-                {/* 2. Glassmorphic Settings Panel */}
+                {/* B. Large Integrated Glass Settings Panel (Width: ~420-440px, Height: ~340px) */}
                 <div
-                  className="w-[290px] lg:w-[315px] rounded-[24px] bg-[#170E30]/90 backdrop-blur-2xl border border-[#7655FF]/50 p-4 shadow-[0_15px_50px_rgba(0,0,0,0.85),0_0_35px_rgba(118,85,255,0.35)] text-white flex flex-col gap-3 relative"
+                  className="w-[430px] rounded-[28px] bg-[#160D30]/95 backdrop-blur-2xl p-5 text-white flex flex-col gap-3.5 relative shadow-2xl"
                   style={{
+                    border: "1.5px solid rgba(255, 114, 158, 0.55)",
                     boxShadow:
-                      "0 0 35px rgba(118,85,255,0.4), inset 0 0 20px rgba(255,114,158,0.18)",
+                      "0 0 35px rgba(118, 85, 255, 0.55), 0 0 70px rgba(255, 114, 158, 0.35), inset 0 0 25px rgba(118, 85, 255, 0.2)",
                   }}
                 >
                   {/* Panel Header */}
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-1.5 font-bold text-xs tracking-wide">
-                      <Sparkles className="w-3.5 h-3.5 text-[#DFFF68]" />
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <div className="flex items-center gap-2 font-bold text-sm tracking-wide">
+                      <Sparkles className="w-4 h-4 text-[#DFFF68]" />
                       <span>Playback Settings</span>
                     </div>
                     <button
                       onClick={() => setShowPrismSettings(false)}
-                      className="w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Row 1: Quality Dropdown */}
                   <div className="flex items-center justify-between text-xs relative">
-                    <span className="flex items-center gap-1.5 text-white/80 font-medium">
-                      <span className="text-[10px] px-1 py-0.5 rounded bg-white/10 font-bold">
+                    <span className="flex items-center gap-2 text-white/85 font-semibold text-xs">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 font-bold border border-white/10">
                         HD
                       </span>
                       Quality
                     </span>
                     <button
                       onClick={() => setIsQualityMenuOpen(!isQualityMenuOpen)}
-                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 flex items-center gap-1 font-semibold text-[11px] cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 flex items-center gap-1.5 font-semibold text-xs cursor-pointer transition-colors"
                     >
                       <span>{selectedQuality}</span>
-                      <ChevronDown className="w-3 h-3 text-white/60" />
+                      <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                     </button>
 
                     {isQualityMenuOpen && (
-                      <div className="absolute right-0 top-8 w-36 bg-[#211642] border border-[#7655FF]/40 rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
+                      <div className="absolute right-0 top-9 w-40 bg-[#211642] border border-[#7655FF]/50 rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
                         {QUALITY_OPTIONS.map((q) => (
                           <button
                             key={q}
@@ -887,7 +900,7 @@ export function ActiveWatchRoomView() {
                               setSelectedQuality(q);
                               setIsQualityMenuOpen(false);
                             }}
-                            className={`w-full px-2.5 py-1.5 text-left text-[11px] rounded-lg transition-colors cursor-pointer ${
+                            className={`w-full px-3 py-2 text-left text-xs rounded-lg transition-colors cursor-pointer ${
                               selectedQuality === q
                                 ? "bg-[#7655FF] text-white font-bold"
                                 : "text-white/80 hover:bg-white/10"
@@ -902,20 +915,20 @@ export function ActiveWatchRoomView() {
 
                   {/* Row 2: Captions Dropdown */}
                   <div className="flex items-center justify-between text-xs relative">
-                    <span className="flex items-center gap-1.5 text-white/80 font-medium">
-                      <Subtitles className="w-3.5 h-3.5 text-white/60" />
+                    <span className="flex items-center gap-2 text-white/85 font-semibold text-xs">
+                      <Subtitles className="w-4 h-4 text-white/60" />
                       Captions
                     </span>
                     <button
                       onClick={() => setIsCaptionMenuOpen(!isCaptionMenuOpen)}
-                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 flex items-center gap-1 font-semibold text-[11px] cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 flex items-center gap-1.5 font-semibold text-xs cursor-pointer transition-colors"
                     >
                       <span>{selectedCaption}</span>
-                      <ChevronDown className="w-3 h-3 text-white/60" />
+                      <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                     </button>
 
                     {isCaptionMenuOpen && (
-                      <div className="absolute right-0 top-8 w-36 bg-[#211642] border border-[#7655FF]/40 rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
+                      <div className="absolute right-0 top-9 w-40 bg-[#211642] border border-[#7655FF]/50 rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
                         {CAPTION_OPTIONS.map((c) => (
                           <button
                             key={c}
@@ -924,7 +937,7 @@ export function ActiveWatchRoomView() {
                               setCaptionsEnabled(c !== "Off");
                               setIsCaptionMenuOpen(false);
                             }}
-                            className={`w-full px-2.5 py-1.5 text-left text-[11px] rounded-lg transition-colors cursor-pointer ${
+                            className={`w-full px-3 py-2 text-left text-xs rounded-lg transition-colors cursor-pointer ${
                               selectedCaption === c
                                 ? "bg-[#7655FF] text-white font-bold"
                                 : "text-white/80 hover:bg-white/10"
@@ -938,29 +951,29 @@ export function ActiveWatchRoomView() {
                   </div>
 
                   {/* Row 3: Playback Speed & Speed Pills */}
-                  <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                  <div className="flex flex-col gap-2 pt-1 border-t border-white/10">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 text-white/80 font-medium">
-                        <Clock className="w-3.5 h-3.5 text-white/60" />
+                      <span className="flex items-center gap-2 text-white/85 font-semibold">
+                        <Clock className="w-4 h-4 text-white/60" />
                         Playback Speed
                       </span>
-                      <span className="text-[11px] font-bold text-[#DFFF68]">
-                        {playbackRate.toFixed(2)}x
+                      <span className="text-xs font-bold text-[#DFFF68] tracking-wide">
+                        {playbackRate.toFixed(2)}x ⌄
                       </span>
                     </div>
 
                     {/* Speed Pills Strip */}
-                    <div className="flex items-center justify-between gap-1 mt-0.5">
+                    <div className="flex items-center justify-between gap-1.5 mt-0.5">
                       {SPEED_OPTIONS.map((rate) => {
                         const isActive = playbackRate === rate;
                         return (
                           <button
                             key={rate}
                             onClick={() => handleSetSpeed(rate)}
-                            className={`flex-1 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                            className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                               isActive
-                                ? "bg-[#DFFF68] text-[#0B0718] shadow-[0_0_12px_rgba(223,255,104,0.45)] scale-105"
-                                : "bg-white/10 text-white/70 hover:bg-white/20 hover:text-white"
+                                ? "bg-[#DFFF68] text-[#0B0718] shadow-[0_0_14px_rgba(223,255,104,0.5)] scale-105"
+                                : "bg-white/10 text-white/75 hover:bg-white/20 hover:text-white"
                             }`}
                           >
                             {rate === 1 ? "1.00x" : `${rate}x`}
@@ -971,27 +984,27 @@ export function ActiveWatchRoomView() {
                   </div>
 
                   {/* Row 4: Advanced Toggles (Ambient Cinema Glow & Enhanced Audio) */}
-                  <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
+                  <div className="flex flex-col gap-2.5 pt-2 border-t border-white/10">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-white/45">
                       Advanced
                     </span>
 
                     {/* Ambient Cinema Glow */}
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-white/80 font-medium">
+                      <span className="text-white/85 font-medium">
                         Ambient Cinema Glow
                       </span>
                       <button
                         onClick={() => setAmbientGlow(!ambientGlow)}
-                        className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
+                        className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
                           ambientGlow
-                            ? "bg-gradient-to-r from-[#7655FF] to-[#FF729E]"
+                            ? "bg-gradient-to-r from-[#7655FF] to-[#FF729E] shadow-[0_0_12px_rgba(118,85,255,0.5)]"
                             : "bg-white/20"
                         }`}
                       >
                         <span
-                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
-                            ambientGlow ? "left-4.5" : "left-0.5"
+                          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                            ambientGlow ? "left-5.5" : "left-0.5"
                           }`}
                         />
                       </button>
@@ -999,20 +1012,20 @@ export function ActiveWatchRoomView() {
 
                     {/* Enhanced Audio */}
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-white/80 font-medium">
+                      <span className="text-white/85 font-medium">
                         Enhanced Audio
                       </span>
                       <button
                         onClick={() => setEnhancedAudio(!enhancedAudio)}
-                        className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
+                        className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
                           enhancedAudio
-                            ? "bg-gradient-to-r from-[#7655FF] to-[#FF729E]"
+                            ? "bg-gradient-to-r from-[#7655FF] to-[#FF729E] shadow-[0_0_12px_rgba(118,85,255,0.5)]"
                             : "bg-white/20"
                         }`}
                       >
                         <span
-                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
-                            enhancedAudio ? "left-4.5" : "left-0.5"
+                          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                            enhancedAudio ? "left-5.5" : "left-0.5"
                           }`}
                         />
                       </button>
@@ -1023,16 +1036,16 @@ export function ActiveWatchRoomView() {
             )}
 
             {/* ===================================================================
-                BOTTOM VIDEO OVERLAY CONTROLS (Scrubber & Control Bar)
+                BOTTOM VIDEO OVERLAY CONTROLS (Scale Rebuilt to 38-42px Icons)
             =================================================================== */}
             <div
-              className={`absolute bottom-0 left-0 right-0 z-20 px-4 pb-3 pt-8 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-opacity duration-300 ${
+              className={`absolute bottom-0 left-0 right-0 z-20 px-6 pb-4 pt-10 bg-gradient-to-t from-black/95 via-black/60 to-transparent transition-opacity duration-300 ${
                 showControls ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
             >
-              {/* Scrubber Progress Bar */}
+              {/* Progress Timeline Scrubber (Height: 7px) */}
               <div
-                className="w-full h-2 rounded-full bg-white/20 cursor-pointer relative mb-2.5 group"
+                className="w-full h-[7px] rounded-full bg-white/25 cursor-pointer relative mb-3.5 group"
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const pos = (e.clientX - rect.left) / rect.width;
@@ -1041,65 +1054,65 @@ export function ActiveWatchRoomView() {
               >
                 {/* Buffered Rail */}
                 <div
-                  className="absolute left-0 top-0 bottom-0 bg-white/30 rounded-full"
+                  className="absolute left-0 top-0 bottom-0 bg-white/40 rounded-full"
                   style={{ width: "65%" }}
                 />
-                {/* Played Rail */}
+                {/* Played Progress Rail with Multi-Color Gradient */}
                 <div
-                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#7655FF] via-[#FF729E] to-[#DFFF68] rounded-full shadow-[0_0_10px_rgba(255,114,158,0.8)]"
+                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#7655FF] via-[#FF729E] to-[#DFFF68] rounded-full shadow-[0_0_14px_rgba(255,114,158,0.9)]"
                   style={{
                     width: `${Math.min(100, (currentTime / (duration || 1)) * 100)}%`,
                   }}
                 />
-                {/* Scrubber Thumb */}
+                {/* Prominent Circular Scrubber Thumb */}
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#DFFF68] shadow-[0_0_8px_#DFFF68] opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#DFFF68] shadow-[0_0_10px_#DFFF68] border-2 border-[#160D30]"
                   style={{
-                    left: `calc(${Math.min(100, (currentTime / (duration || 1)) * 100)}% - 7px)`,
+                    left: `calc(${Math.min(100, (currentTime / (duration || 1)) * 100)}% - 8px)`,
                   }}
                 />
               </div>
 
-              {/* Controls Row */}
+              {/* On-Screen Video Controls Row (38-42px Visual Footprint) */}
               <div className="flex items-center justify-between text-white">
-                {/* Left Controls: Play/Pause, Skip, Timestamp */}
-                <div className="flex items-center gap-3">
-                  {/* Play / Pause Toggle */}
+                {/* Left Controls: Play/Pause, Rewind, Forward, Timestamp */}
+                <div className="flex items-center gap-3.5">
+                  {/* Play / Pause Toggle Button */}
                   <button
                     onClick={togglePlayPause}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:text-[#DFFF68] hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:text-[#DFFF68] hover:scale-110 active:scale-95 transition-all cursor-pointer"
                   >
                     {isPlaying ? (
-                      <Pause className="w-5 h-5 fill-current" />
+                      <Pause className="w-5.5 h-5.5 fill-current" />
                     ) : (
-                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                      <Play className="w-5.5 h-5.5 fill-current ml-0.5" />
                     )}
                   </button>
 
                   {/* Rewind 10s */}
                   <button
                     onClick={() => handleSkip(-10)}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer relative"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
                     title="Rewind 10s"
                   >
-                    <RotateCcw className="w-4 h-4" />
-                    <span className="text-[8px] font-bold absolute">10</span>
+                    <RotateCcw className="w-5 h-5" />
+                    <span className="text-[9px] font-bold absolute">10</span>
                   </button>
 
                   {/* Forward 10s */}
                   <button
                     onClick={() => handleSkip(10)}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer relative"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
                     title="Forward 10s"
                   >
-                    <RotateCw className="w-4 h-4" />
-                    <span className="text-[8px] font-bold absolute">10</span>
+                    <RotateCw className="w-5 h-5" />
+                    <span className="text-[9px] font-bold absolute">10</span>
                   </button>
 
                   {/* Timestamp */}
-                  <div className="text-xs font-mono font-medium text-white/90 ml-1">
+                  <div className="text-sm font-mono font-semibold text-white/95 ml-2 tracking-wide">
                     <span>{formatTime(currentTime)}</span>
-                    <span className="text-white/40 mx-1">/</span>
+                    <span className="text-white/40 mx-1.5">/</span>
                     <span className="text-white/60">{formatTime(duration)}</span>
                   </div>
                 </div>
@@ -1107,15 +1120,15 @@ export function ActiveWatchRoomView() {
                 {/* Right Controls: Volume, CC, Settings, PiP, Fullscreen */}
                 <div className="flex items-center gap-3">
                   {/* Volume Slider */}
-                  <div className="flex items-center gap-1.5 group">
+                  <div className="flex items-center gap-2 group">
                     <button
                       onClick={toggleMute}
                       className="text-white/80 hover:text-white transition-colors cursor-pointer"
                     >
                       {isMuted || volume === 0 ? (
-                        <VolumeX className="w-4 h-4 text-[#FF729E]" />
+                        <VolumeX className="w-5 h-5 text-[#FF729E]" />
                       ) : (
-                        <Volume2 className="w-4 h-4" />
+                        <Volume2 className="w-5 h-5" />
                       )}
                     </button>
                     <input
@@ -1125,54 +1138,54 @@ export function ActiveWatchRoomView() {
                       step={0.05}
                       value={isMuted ? 0 : volume}
                       onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                      className="w-16 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#7655FF]"
+                      className="w-20 h-1.5 bg-white/25 rounded-lg appearance-none cursor-pointer accent-[#7655FF]"
                     />
                   </div>
 
                   {/* CC Subtitles Button */}
                   <button
                     onClick={() => setCaptionsEnabled(!captionsEnabled)}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                       captionsEnabled
-                        ? "border-[#DFFF68] text-[#DFFF68] bg-[#DFFF68]/10"
+                        ? "border-[#DFFF68] text-[#DFFF68] bg-[#DFFF68]/15 shadow-[0_0_10px_rgba(223,255,104,0.3)]"
                         : "border-white/30 text-white/60 hover:text-white"
                     }`}
                   >
                     CC
                   </button>
 
-                  {/* Settings Trigger (Toggles Prism Controls) */}
+                  {/* Signature Prism Settings Trigger Gear */}
                   <button
                     onClick={() => setShowPrismSettings(!showPrismSettings)}
-                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                       showPrismSettings
-                        ? "text-[#DFFF68] bg-white/15 ring-1 ring-[#DFFF68]/40"
-                        : "text-white/80 hover:text-white hover:bg-white/10"
+                        ? "text-[#DFFF68] bg-white/15 ring-2 ring-[#7655FF] shadow-[0_0_18px_rgba(118,85,255,0.7)]"
+                        : "text-white/85 hover:text-white hover:bg-white/10 ring-1 ring-white/20"
                     }`}
-                    title="Toggle Settings"
+                    title="Toggle HAVEN Prism Controls"
                   >
-                    <Settings className="w-4 h-4" />
+                    <Settings className="w-5 h-5" />
                   </button>
 
                   {/* PiP */}
                   <button
                     onClick={togglePictureInPicture}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
                     title="Picture-in-Picture"
                   >
-                    <PictureInPicture2 className="w-4 h-4" />
+                    <PictureInPicture2 className="w-4.5 h-4.5" />
                   </button>
 
                   {/* Fullscreen */}
                   <button
                     onClick={toggleFullscreen}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
                     title="Fullscreen"
                   >
                     {isFullscreen ? (
-                      <Minimize2 className="w-4 h-4" />
+                      <Minimize2 className="w-4.5 h-4.5" />
                     ) : (
-                      <Maximize2 className="w-4 h-4" />
+                      <Maximize2 className="w-4.5 h-4.5" />
                     )}
                   </button>
                 </div>
@@ -1181,16 +1194,16 @@ export function ActiveWatchRoomView() {
           </div>
 
           {/* =====================================================================
-              PARTICIPANT & REACTION STRIP (Below Video Player)
+              PARTICIPANT & REACTION STRIP (Height: ~64-66px, Matching Player Width)
           ===================================================================== */}
-          <div className="h-11 rounded-[18px] bg-[#130D26]/85 border border-[#7655FF]/30 px-3.5 flex items-center justify-between flex-shrink-0 shadow-[0_0_15px_rgba(118,85,255,0.12)]">
+          <div className="h-16 min-h-[64px] rounded-[20px] bg-[#130D26]/90 border border-[#7655FF]/40 px-5 flex items-center justify-between flex-shrink-0 shadow-[0_0_20px_rgba(118,85,255,0.18)]">
             {/* Left: EXACT 4 Avatar Cluster & Watcher Count */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center -space-x-2">
+            <div className="flex items-center gap-3.5">
+              <div className="flex items-center -space-x-2.5">
                 {ROOM_PARTICIPANTS.map((friend) => (
                   <div
                     key={friend.id}
-                    className="w-7 h-7 rounded-full overflow-hidden border-2 border-[#130D26] relative shadow"
+                    className="w-[36px] h-[36px] rounded-full overflow-hidden border-2 border-[#130D26] relative shadow-md"
                   >
                     <Image
                       src={friend.avatar}
@@ -1201,17 +1214,17 @@ export function ActiveWatchRoomView() {
                   </div>
                 ))}
               </div>
-              <span className="text-xs font-semibold text-white/90 whitespace-nowrap">
+              <span className="text-sm font-semibold text-white/95 whitespace-nowrap">
                 4 watching now
               </span>
             </div>
 
             {/* Vertical Divider */}
-            <div className="h-4 w-px bg-white/15 mx-2 hidden sm:block" />
+            <div className="h-6 w-px bg-white/20 mx-3 hidden sm:block" />
 
-            {/* Right: Quick Emoji Reaction Buttons */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-white/60 mr-1 hidden sm:inline">
+            {/* Right: Quick Emoji Reaction Buttons (38px Large Buttons) */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-sm font-medium text-white/70 mr-1.5 hidden sm:inline">
                 React
               </span>
               {[
@@ -1225,9 +1238,9 @@ export function ActiveWatchRoomView() {
                 <button
                   key={item.emoji}
                   onClick={() => handleSendReaction(item.emoji)}
-                  className="w-7.5 h-7.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-sm transition-all cursor-pointer hover:scale-125 active:scale-90"
+                  className="w-[38px] h-[38px] rounded-full bg-white/8 hover:bg-white/20 border border-white/15 flex items-center justify-center text-lg transition-all cursor-pointer hover:scale-125 active:scale-90"
                   style={{
-                    boxShadow: `hover:0 0 10px ${item.glow}`,
+                    boxShadow: `hover:0 0 12px ${item.glow}`,
                   }}
                 >
                   {item.emoji}
@@ -1237,7 +1250,7 @@ export function ActiveWatchRoomView() {
               {/* Extra Reaction Picker Button */}
               <button
                 onClick={() => handleSendReaction("🎉")}
-                className="w-7.5 h-7.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-xs font-bold text-white/70 hover:text-white transition-all cursor-pointer"
+                className="w-[38px] h-[38px] rounded-full bg-white/8 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm font-bold text-white/80 hover:text-white transition-all cursor-pointer"
               >
                 +
               </button>
@@ -1246,25 +1259,25 @@ export function ActiveWatchRoomView() {
         </div>
 
         {/* -----------------------------------------------------------------------
-            RIGHT COLUMN: SOCIAL PANEL (CHAT & PEOPLE TABS)
+            RIGHT COLUMN (27-28%): SOCIAL PANEL (Width: ~360-375px)
         ----------------------------------------------------------------------- */}
-        <aside className="w-72 lg:w-80 flex flex-col h-full rounded-[22px] lg:rounded-[26px] bg-[#130D26]/90 border border-[#7655FF]/35 p-3 shadow-[0_0_30px_rgba(118,85,255,0.15)] flex-shrink-0 relative overflow-hidden">
+        <aside className="w-[368px] min-w-[350px] max-w-[380px] flex flex-col h-full rounded-[24px] bg-[#130D26]/90 border border-[#7655FF]/40 p-4 shadow-[0_0_35px_rgba(118,85,255,0.18)] flex-shrink-0 relative overflow-hidden">
           {/* Subtle bottom-right purple ambient aura */}
           <div
-            className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full pointer-events-none opacity-20 blur-2xl"
+            className="absolute -right-8 -bottom-8 w-52 h-52 rounded-full pointer-events-none opacity-25 blur-3xl"
             style={{
               background:
-                "radial-gradient(circle, #7655FF 0%, #FF729E 60%, transparent 100%)",
+                "radial-gradient(circle, #7655FF 0%, #FF729E 70%, transparent 100%)",
             }}
           />
 
-          {/* Top Toggle Tabs: Chat vs People */}
-          <div className="w-full bg-[#0B0718]/80 p-1 rounded-full flex gap-1 border border-[#7655FF]/25 mb-3 flex-shrink-0 z-10">
+          {/* Top Segmented Navigation: Chat vs People (Height: ~44px) */}
+          <div className="w-full bg-[#0B0718]/90 p-1.5 rounded-full flex gap-1.5 border border-[#7655FF]/30 mb-3.5 flex-shrink-0 z-10">
             <button
               onClick={() => setActiveSocialTab("chat")}
-              className={`flex-1 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`flex-1 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeSocialTab === "chat"
-                  ? "bg-[#7655FF] text-white shadow-[0_0_15px_rgba(118,85,255,0.4)]"
+                  ? "bg-[#7655FF] text-white shadow-[0_0_18px_rgba(118,85,255,0.5)]"
                   : "text-white/60 hover:text-white"
               }`}
             >
@@ -1273,13 +1286,13 @@ export function ActiveWatchRoomView() {
             </button>
             <button
               onClick={() => setActiveSocialTab("people")}
-              className={`flex-1 py-1.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`flex-1 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeSocialTab === "people"
-                  ? "bg-[#7655FF] text-white shadow-[0_0_15px_rgba(118,85,255,0.4)]"
+                  ? "bg-[#7655FF] text-white shadow-[0_0_18px_rgba(118,85,255,0.5)]"
                   : "text-white/60 hover:text-white"
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-4 h-4" />
               <span>People (4)</span>
             </button>
           </div>
@@ -1288,10 +1301,10 @@ export function ActiveWatchRoomView() {
           {activeSocialTab === "chat" ? (
             <div className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden z-10">
               {/* Message List */}
-              <div className="flex-1 overflow-y-auto space-y-3.5 pr-1">
+              <div className="flex-1 overflow-y-auto space-y-4 pr-1.5">
                 {messages.map((msg) => (
-                  <div key={msg.id} className="flex items-start gap-2.5 text-xs">
-                    <div className="w-8 h-8 rounded-full overflow-hidden border border-[#7655FF]/40 flex-shrink-0 relative mt-0.5">
+                  <div key={msg.id} className="flex items-start gap-3 text-xs">
+                    <div className="w-[36px] h-[36px] rounded-full overflow-hidden border border-[#7655FF]/50 flex-shrink-0 relative mt-0.5 shadow-sm">
                       <Image
                         src={msg.senderAvatar}
                         alt={msg.senderName}
@@ -1304,11 +1317,11 @@ export function ActiveWatchRoomView() {
                         <span className="font-bold text-white text-xs">
                           {msg.senderName}
                         </span>
-                        <span className="text-[10px] text-[#A78BFA]/60">
+                        <span className="text-[11px] text-[#A78BFA]/70">
                           {msg.timestamp}
                         </span>
                       </div>
-                      <p className="text-white/90 text-xs mt-0.5 leading-snug">
+                      <p className="text-white/90 text-xs mt-1 leading-relaxed">
                         {msg.text}
                       </p>
                     </div>
@@ -1317,7 +1330,7 @@ export function ActiveWatchRoomView() {
 
                 {/* Typing Indicator */}
                 {isTyping && (
-                  <div className="inline-flex items-center gap-2 py-1 px-3 rounded-full bg-white/5 border border-white/5 text-[11px] text-[#A78BFA]">
+                  <div className="inline-flex items-center gap-2 py-1 px-3.5 rounded-full bg-white/5 border border-white/5 text-xs text-[#A78BFA]">
                     <div className="flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#A78BFA] animate-bounce" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#A78BFA] animate-bounce [animation-delay:0.2s]" />
@@ -1329,47 +1342,47 @@ export function ActiveWatchRoomView() {
                 <div ref={chatBottomRef} />
               </div>
 
-              {/* Message Input Bar */}
+              {/* Message Input Bar (Height: ~48px) */}
               <form
                 onSubmit={handleSendMessage}
-                className="mt-2.5 pt-2 border-t border-white/10 flex items-center gap-2 z-10"
+                className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2.5 z-10"
               >
-                <div className="flex-1 h-9 rounded-full bg-[#1C1236]/90 border border-[#7655FF]/35 px-3 flex items-center gap-2 focus-within:border-[#7655FF]/80 focus-within:shadow-[0_0_15px_rgba(118,85,255,0.25)] transition-all">
+                <div className="flex-1 h-10 rounded-full bg-[#1C1236]/95 border border-[#7655FF]/40 px-3.5 flex items-center gap-2.5 focus-within:border-[#7655FF]/90 focus-within:shadow-[0_0_18px_rgba(118,85,255,0.3)] transition-all">
                   <button
                     type="button"
                     onClick={() => handleSendReaction("✨")}
                     className="text-white/50 hover:text-white transition-colors cursor-pointer"
                   >
-                    <Smile className="w-4 h-4" />
+                    <Smile className="w-4.5 h-4.5" />
                   </button>
                   <input
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Message your friends..."
-                    className="flex-1 bg-transparent text-xs text-white placeholder-white/40 focus:outline-none"
+                    className="flex-1 bg-transparent text-xs text-white placeholder-white/45 focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={!chatInput.trim()}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     chatInput.trim()
-                      ? "bg-[#DFFF68] text-[#0B0718] shadow-[0_0_12px_rgba(223,255,104,0.4)] scale-105 active:scale-95"
-                      : "bg-[#DFFF68] text-[#0B0718] opacity-90 shadow-[0_0_10px_rgba(223,255,104,0.3)] hover:scale-105 active:scale-95"
+                      ? "bg-[#DFFF68] text-[#0B0718] shadow-[0_0_14px_rgba(223,255,104,0.5)] scale-105 active:scale-95"
+                      : "bg-[#DFFF68] text-[#0B0718] opacity-90 shadow-[0_0_12px_rgba(223,255,104,0.35)] hover:scale-105 active:scale-95"
                   }`}
                 >
-                  <Send className="w-3.5 h-3.5 ml-0.5" />
+                  <Send className="w-4 h-4 ml-0.5" />
                 </button>
               </form>
             </div>
           ) : (
             /* People List View */
-            <div className="flex-1 overflow-y-auto space-y-2 pr-1 text-xs z-10">
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1.5 text-xs z-10">
               {/* Host User */}
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-[#7655FF]/25">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full overflow-hidden border border-[#DFFF68] relative">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-[#7655FF]/30">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-[36px] h-[36px] rounded-full overflow-hidden border-2 border-[#DFFF68] relative shadow">
                     <Image
                       src="/images/aarav.jpg"
                       alt="Kartik"
@@ -1379,22 +1392,22 @@ export function ActiveWatchRoomView() {
                   </div>
                   <div className="flex flex-col">
                     <span className="font-bold text-white">Kartik (You)</span>
-                    <span className="text-[10px] text-[#DFFF68] font-semibold flex items-center gap-1">
-                      <Crown className="w-2.5 h-2.5 text-[#DFFF68]" /> Host
+                    <span className="text-[11px] text-[#DFFF68] font-semibold flex items-center gap-1">
+                      <Crown className="w-3 h-3 text-[#DFFF68]" /> Host
                     </span>
                   </div>
                 </div>
-                <span className="w-2 h-2 rounded-full bg-[#4ADE80] shadow-[0_0_6px_#4ADE80]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]" />
               </div>
 
               {/* Friends List */}
               {ROOM_PARTICIPANTS.map((friend) => (
                 <div
                   key={friend.id}
-                  className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/5 hover:border-[#7655FF]/30 transition-colors"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5 hover:border-[#7655FF]/35 transition-colors"
                 >
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full overflow-hidden border border-white/20 relative">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-[36px] h-[36px] rounded-full overflow-hidden border border-white/25 relative shadow">
                       <Image
                         src={friend.avatar}
                         alt={friend.name}
@@ -1403,13 +1416,13 @@ export function ActiveWatchRoomView() {
                       />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-medium text-white">{friend.name}</span>
-                      <span className="text-[10px] text-[#A78BFA]/70">
+                      <span className="font-semibold text-white">{friend.name}</span>
+                      <span className="text-[11px] text-[#A78BFA]/75">
                         {friend.statusText}
                       </span>
                     </div>
                   </div>
-                  <span className="w-2 h-2 rounded-full bg-[#4ADE80]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80]" />
                 </div>
               ))}
             </div>
@@ -1418,9 +1431,9 @@ export function ActiveWatchRoomView() {
       </div>
 
       {/* =========================================================================
-          4. BOTTOM ACTION & STATUS BAR (Target: ~44px)
+          4. BOTTOM ACTION & STATUS BAR (Reference Target: ~72-76px)
       ========================================================================= */}
-      <footer className="w-full h-11 rounded-[18px] bg-[#120B24]/90 border border-[#7655FF]/35 px-4 flex items-center justify-between flex-shrink-0 shadow-[0_0_20px_rgba(118,85,255,0.12)]">
+      <footer className="w-full h-[74px] min-h-[74px] rounded-[22px] bg-[#120B24]/95 border border-[#7655FF]/40 px-6 flex items-center justify-between flex-shrink-0 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
         {/* Left: Back to Room Settings */}
         <button
           onClick={() =>
@@ -1430,24 +1443,24 @@ export function ActiveWatchRoomView() {
               )}`
             )
           }
-          className="h-8 px-3.5 rounded-full bg-[#1E1438] hover:bg-[#2A1B4D] border border-[#7655FF]/35 hover:border-[#7655FF]/70 text-white/90 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-[0_0_12px_rgba(118,85,255,0.15)] active:scale-95"
+          className="h-10 px-5 rounded-full bg-[#1E1438] hover:bg-[#2A1B4D] border border-[#7655FF]/40 hover:border-[#7655FF]/80 text-white font-semibold text-xs flex items-center gap-2.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(118,85,255,0.2)] active:scale-95"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Room Settings</span>
         </button>
 
         {/* Center: Sync Status Indicator */}
-        <div className="flex items-center gap-1.5 text-xs text-[#C4B5FD]/75">
-          <Info className="w-3.5 h-3.5 text-[#A78BFA]" />
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-[#C4B5FD]/85 font-medium">
+          <Info className="w-4 h-4 text-[#A78BFA]" />
           <span>Playback is synced for everyone in the room.</span>
         </div>
 
-        {/* Right: Leave Room (Red Button matching mockup) */}
+        {/* Right: Leave Room (Red Button matching Image 1) */}
         <button
           onClick={() => setShowLeaveModal(true)}
-          className="h-8 px-4 rounded-full border border-[#FF4D6D]/45 text-[#FF729E] bg-[#FF4D6D]/10 hover:bg-[#FF4D6D]/20 flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-[0_0_15px_rgba(255,77,109,0.15)] active:scale-95"
+          className="h-10 px-6 rounded-full border border-[#FF4D6D]/50 text-[#FF729E] bg-[#FF4D6D]/10 hover:bg-[#FF4D6D]/20 flex items-center gap-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-[0_0_18px_rgba(255,77,109,0.2)] active:scale-95"
         >
-          <LogOut className="w-3.5 h-3.5 text-[#FF729E]" />
+          <LogOut className="w-4 h-4 text-[#FF729E]" />
           <span>Leave Room</span>
         </button>
       </footer>
@@ -1456,35 +1469,35 @@ export function ActiveWatchRoomView() {
           5. LEAVE ROOM CONFIRMATION MODAL
       ========================================================================= */}
       {showLeaveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-          <div className="w-full max-w-sm rounded-[24px] bg-[#170E30] border border-[#FF4D6D]/40 p-5 shadow-2xl text-white flex flex-col gap-4 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FF4D6D]/15 border border-[#FF4D6D]/35 flex items-center justify-center text-[#FF729E]">
-                <LogOut className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+          <div className="w-full max-w-sm rounded-[24px] bg-[#170E30] border border-[#FF4D6D]/45 p-6 shadow-2xl text-white flex flex-col gap-4 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-full bg-[#FF4D6D]/15 border border-[#FF4D6D]/40 flex items-center justify-center text-[#FF729E]">
+                <LogOut className="w-5.5 h-5.5" />
               </div>
               <div className="flex flex-col">
-                <h3 className="font-bold text-sm">Leave Watch Room?</h3>
+                <h3 className="font-bold text-base">Leave Watch Room?</h3>
                 <p className="text-xs text-white/60">
                   You can rejoin anytime with code #{roomCode}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-white/70 leading-relaxed">
+            <p className="text-xs text-white/75 leading-relaxed">
               Are you sure you want to exit the theatre? Other friends will continue
               watching together.
             </p>
 
-            <div className="flex items-center justify-end gap-2.5 pt-1">
+            <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setShowLeaveModal(false)}
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold transition-colors cursor-pointer"
+                className="px-4.5 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Stay
               </button>
               <button
                 onClick={() => router.push("/hangout/watch-together")}
-                className="px-4 py-2 rounded-full bg-[#FF4D6D] hover:bg-[#FF3355] text-xs font-bold text-white shadow-[0_0_15px_rgba(255,77,109,0.4)] transition-all cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#FF4D6D] hover:bg-[#FF3355] text-xs font-bold text-white shadow-[0_0_18px_rgba(255,77,109,0.5)] transition-all cursor-pointer"
               >
                 Confirm Leave
               </button>
@@ -1497,41 +1510,41 @@ export function ActiveWatchRoomView() {
           6. QUICK INVITE FRIENDS MODAL
       ========================================================================= */}
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-[24px] bg-[#170E30] border border-[#7655FF]/45 p-5 shadow-2xl text-white flex flex-col gap-4 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+          <div className="w-full max-w-md rounded-[26px] bg-[#170E30] border border-[#7655FF]/50 p-6 shadow-2xl text-white flex flex-col gap-4.5 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-[#A78BFA]" />
-                <h3 className="font-bold text-sm">Invite Friends to Room</h3>
+                <h3 className="font-bold text-base">Invite Friends to Room</h3>
               </div>
               <button
                 onClick={() => setShowInviteModal(false)}
-                className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Room Code & Link Section */}
             <div className="flex flex-col gap-3">
-              <div className="p-3 rounded-xl bg-black/40 border border-[#7655FF]/30 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-black/45 border border-[#7655FF]/35 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-white/50 uppercase font-semibold">
                     Room Code
                   </span>
-                  <div className="text-base font-bold text-[#DFFF68] tracking-widest">
+                  <div className="text-lg font-bold text-[#DFFF68] tracking-widest">
                     #{roomCode}
                   </div>
                 </div>
                 <button
                   onClick={handleCopyCode}
-                  className="px-3 py-1.5 rounded-lg bg-[#7655FF]/20 hover:bg-[#7655FF]/40 text-xs font-semibold text-[#A78BFA] transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#7655FF]/25 hover:bg-[#7655FF]/45 text-xs font-semibold text-[#A78BFA] transition-colors cursor-pointer"
                 >
                   {copiedCode ? "Copied!" : "Copy Code"}
                 </button>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/40 border border-[#7655FF]/30 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-black/45 border border-[#7655FF]/35 flex items-center justify-between">
                 <div className="truncate mr-2">
                   <span className="text-[10px] text-white/50 uppercase font-semibold">
                     Invite Link
@@ -1542,7 +1555,7 @@ export function ActiveWatchRoomView() {
                 </div>
                 <button
                   onClick={handleCopyLink}
-                  className="px-3 py-1.5 rounded-lg bg-[#7655FF]/20 hover:bg-[#7655FF]/40 text-xs font-semibold text-[#A78BFA] transition-colors cursor-pointer flex-shrink-0"
+                  className="px-3.5 py-2 rounded-lg bg-[#7655FF]/25 hover:bg-[#7655FF]/45 text-xs font-semibold text-[#A78BFA] transition-colors cursor-pointer flex-shrink-0"
                 >
                   {copiedLink ? "Copied!" : "Copy Link"}
                 </button>
@@ -1550,18 +1563,18 @@ export function ActiveWatchRoomView() {
             </div>
 
             {/* Friend Quick Invite List */}
-            <div className="flex flex-col gap-2 pt-1">
-              <span className="text-[11px] font-semibold text-white/60">
+            <div className="flex flex-col gap-2.5 pt-1">
+              <span className="text-xs font-semibold text-white/70">
                 Online Friends
               </span>
-              <div className="space-y-1.5 max-h-40 overflow-y-auto">
+              <div className="space-y-2 max-h-44 overflow-y-auto">
                 {ROOM_PARTICIPANTS.map((friend) => (
                   <div
                     key={friend.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-white/5"
+                    className="flex items-center justify-between p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full overflow-hidden relative">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-[34px] h-[34px] rounded-full overflow-hidden relative">
                         <Image
                           src={friend.avatar}
                           alt={friend.name}
@@ -1578,7 +1591,7 @@ export function ActiveWatchRoomView() {
                         handleCopyLink();
                         alert(`Invite sent to ${friend.name}!`);
                       }}
-                      className="px-2.5 py-1 rounded bg-[#7655FF] text-white text-[10px] font-bold hover:bg-[#6844F0] transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#7655FF] text-white text-xs font-bold hover:bg-[#6844F0] transition-colors cursor-pointer"
                     >
                       Invite
                     </button>
@@ -1590,7 +1603,7 @@ export function ActiveWatchRoomView() {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setShowInviteModal(false)}
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold cursor-pointer"
               >
                 Done
               </button>
