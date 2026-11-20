@@ -20,6 +20,7 @@ export interface WatchContentItem {
   releaseYear: number;
   isFeaturedInLobby?: boolean;
   rating?: string;
+  videoUrl?: string;
 }
 
 export interface WatchRoomState {

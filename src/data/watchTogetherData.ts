@@ -27,6 +27,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2025,
     isFeaturedInLobby: true,
     rating: "PG",
+    videoUrl: "/videos/blue_below.mp4",
   },
 
   // 2. Last Train Home (Mockup item #2)
@@ -47,6 +48,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: true,
     rating: "G",
+    videoUrl: "/videos/last_train_home.mp4",
   },
 
   // 3. Blue Below (Mockup item #3)
@@ -67,6 +69,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2025,
     isFeaturedInLobby: true,
     rating: "PG",
+    videoUrl: "/videos/blue_below.mp4",
   },
 
   // 4. Afterglow (Mockup item #4)
@@ -87,6 +90,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: true,
     rating: "PG-13",
+    videoUrl: "/videos/purple_fire.mp4",
   },
 
   // 5. Alpine Reverie (Explore More entry)
@@ -107,6 +111,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: false,
     rating: "G",
+    videoUrl: "/videos/last_train_home.mp4",
   },
 
   // 6. Midnight Horizon (Explore More entry)
@@ -127,6 +132,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2025,
     isFeaturedInLobby: false,
     rating: "PG",
+    videoUrl: "/videos/dark_abyss.mp4",
   },
 
   // 7. Wild Whispers (Explore More entry)
@@ -147,6 +153,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2023,
     isFeaturedInLobby: false,
     rating: "PG",
+    videoUrl: "/videos/wild_whispers.mp4",
   },
 
   // 8. The Cosy Corner (Explore More entry)
@@ -167,6 +174,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2025,
     isFeaturedInLobby: false,
     rating: "G",
+    videoUrl: "/videos/last_train_home.mp4",
   },
 
   // 9. Dawn on the Horizon (Explore More entry)
@@ -187,6 +195,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: false,
     rating: "PG",
+    videoUrl: "/videos/blue_below.mp4",
   },
 
   // 10. Neon Pulse (Explore More entry)
@@ -207,6 +216,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2025,
     isFeaturedInLobby: false,
     rating: "PG-13",
+    videoUrl: "/videos/purple_fire.mp4",
   },
 
   // 11. Pixel Gladiators (Explore More entry)
@@ -227,6 +237,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: false,
     rating: "PG",
+    videoUrl: "/videos/purple_fire.mp4",
   },
 
   // 12. Golden Shores (Explore More entry)
@@ -247,6 +258,7 @@ export const WATCH_CATALOGUE: WatchContentItem[] = [
     releaseYear: 2024,
     isFeaturedInLobby: false,
     rating: "G",
+    videoUrl: "/videos/blue_below.mp4",
   },
 ];
 

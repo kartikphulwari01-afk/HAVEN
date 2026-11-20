@@ -39,6 +39,11 @@ import {
 import { WATCH_CATALOGUE } from "@/data/watchTogetherData";
 import { WatchContentItem } from "@/types/watchTogether";
 import {
+  AmbientLightEngine,
+  AmbientPalette,
+  DEFAULT_HAVEN_PALETTE,
+} from "@/lib/ambientLightEngine";
+import {
   WatchRoomSyncEngine,
   WatchChatMessage,
   WatchReactionEvent,
@@ -134,6 +139,11 @@ export function ActiveWatchRoomView() {
 
   // Content Selection
   const [selectedItem, setSelectedItem] = useState<WatchContentItem>(() => {
+    const qContentId = searchParams?.get("contentId");
+    if (qContentId) {
+      const found = WATCH_CATALOGUE.find((i) => i.id === qContentId);
+      if (found) return found;
+    }
     return (
       WATCH_CATALOGUE.find((i) => i.id === "last-train-home") ||
       WATCH_CATALOGUE[0]
@@ -155,7 +165,25 @@ export function ActiveWatchRoomView() {
   const [selectedQuality, setSelectedQuality] = useState<string>("Auto (1080p)");
   const [selectedCaption, setSelectedCaption] = useState<string>("English (CC)");
   const [captionsEnabled, setCaptionsEnabled] = useState<boolean>(true);
-  const [ambientGlow, setAmbientGlow] = useState<boolean>(true);
+  const [ambientGlow, setAmbientGlow] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("haven_ambient_cinema_glow");
+      if (saved !== null) return saved === "true";
+    }
+    return true;
+  });
+  const [ambientPalette, setAmbientPalette] = useState<AmbientPalette>(DEFAULT_HAVEN_PALETTE);
+  const ambientEngineRef = useRef<AmbientLightEngine | null>(null);
+
+  const toggleAmbientGlow = () => {
+    setAmbientGlow((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("haven_ambient_cinema_glow", String(next));
+      }
+      return next;
+    });
+  };
   const [enhancedAudio, setEnhancedAudio] = useState<boolean>(true);
 
   // UI Visibility States
@@ -223,6 +251,29 @@ export function ActiveWatchRoomView() {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
     };
   }, []);
+
+  // Dynamic Video-Synchronized Ambient Cinema Light Engine
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (!ambientGlow) {
+      setAmbientPalette(DEFAULT_HAVEN_PALETTE);
+      return;
+    }
+
+    const engine = new AmbientLightEngine();
+    ambientEngineRef.current = engine;
+
+    engine.attach(video, (newPalette) => {
+      setAmbientPalette(newPalette);
+    });
+
+    return () => {
+      engine.detach();
+      ambientEngineRef.current = null;
+    };
+  }, [ambientGlow, selectedItem.id, selectedItem.videoUrl]);
 
   // Initialize Real-Time Sync Engine
   useEffect(() => {
@@ -491,10 +542,23 @@ export function ActiveWatchRoomView() {
       onMouseMove={resetControlsTimer}
       className="flex-1 h-full bg-[#0B0718] rounded-[24px] lg:rounded-[30px] flex flex-col p-3.5 sm:p-4 lg:p-4 gap-2.5 lg:gap-3 overflow-hidden relative select-none shadow-[0_0_50px_rgba(118,85,255,0.18)] border border-[#7655FF]/40"
       style={{
-        backgroundImage:
-          "radial-gradient(circle at 10% 20%, rgba(118,85,255,0.14) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(255,114,158,0.10) 0%, transparent 50%)",
+        backgroundImage: ambientGlow
+          ? `radial-gradient(circle at 18% 25%, ${ambientPalette.topLeftWithAlpha(0.20)} 0%, transparent 55%), radial-gradient(circle at 82% 25%, ${ambientPalette.topRightWithAlpha(0.18)} 0%, transparent 55%), radial-gradient(circle at 50% 50%, rgba(11, 7, 24, 0.92) 0%, #0B0718 100%)`
+          : "radial-gradient(circle at 10% 20%, rgba(118,85,255,0.14) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(255,114,158,0.10) 0%, transparent 50%)",
+        transition: "background 1000ms cubic-bezier(0.4, 0, 0.2, 1)",
       }}
     >
+      {/* Dynamic Ambient Room Canvas Aura (Smoothly blended behind all UI panels) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none -z-0 transition-opacity"
+        style={{
+          opacity: ambientGlow ? 1 : 0,
+          transitionDuration: "1000ms",
+          transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+          background: `radial-gradient(ellipse at 35% 38%, ${ambientPalette.primaryWithAlpha(0.18)} 0%, transparent 60%), radial-gradient(ellipse at 75% 65%, ${ambientPalette.secondaryWithAlpha(0.14)} 0%, transparent 65%)`,
+        }}
+      />
       {/* =========================================================================
           1. TOP NAVIGATION & ROOM METADATA STRIP (Height: ~52-54px)
       ========================================================================= */}
@@ -685,11 +749,32 @@ export function ActiveWatchRoomView() {
       {/* =========================================================================
           3. MAIN THEATRE SECTION: VIDEO COLUMN (72-73%) & SOCIAL PANEL (27-28%)
       ========================================================================= */}
-      <div className="flex-1 min-h-0 flex gap-3.5 overflow-hidden">
+      <div className="flex-1 min-h-0 flex gap-3.5 relative">
         {/* -----------------------------------------------------------------------
             LEFT COLUMN (72-73%): CINEMATIC THEATRE PLAYER & REACTION STRIP
         ----------------------------------------------------------------------- */}
-        <div className="flex-1 min-w-0 flex flex-col gap-2.5 h-full min-h-0">
+        <div className="flex-1 min-w-0 flex flex-col gap-2.5 h-full min-h-0 relative">
+          {/* Dynamic Video-Synchronized Ambient Cinema Backlight (Layered strictly behind the player) */}
+          {ambientGlow && !isFullscreen && (
+            <div
+              aria-hidden="true"
+              className="absolute -inset-6 sm:-inset-8 lg:-inset-10 pointer-events-none rounded-[36px] -z-10 transition-all"
+              style={{
+                opacity: ambientPalette.intensity,
+                filter: "blur(60px)",
+                transitionDuration: "1000ms",
+                transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                background: `
+                  radial-gradient(circle at 18% 22%, ${ambientPalette.topLeftWithAlpha(0.95)} 0%, transparent 55%),
+                  radial-gradient(circle at 82% 22%, ${ambientPalette.topRightWithAlpha(0.95)} 0%, transparent 55%),
+                  radial-gradient(circle at 18% 78%, ${ambientPalette.bottomLeftWithAlpha(0.90)} 0%, transparent 55%),
+                  radial-gradient(circle at 82% 78%, ${ambientPalette.bottomRightWithAlpha(0.90)} 0%, transparent 55%),
+                  radial-gradient(ellipse at 50% 50%, ${ambientPalette.primaryWithAlpha(0.85)} 0%, ${ambientPalette.secondaryWithAlpha(0.60)} 50%, transparent 100%)
+                `,
+              }}
+            />
+          )}
+
           {/* Main Video Player Container (YouTube-style Fullscreen Root) */}
           <div
             ref={playerContainerRef}
@@ -697,28 +782,57 @@ export function ActiveWatchRoomView() {
             className={`flex-1 min-h-0 relative overflow-hidden flex items-center justify-center group ${
               isFullscreen
                 ? "w-screen h-screen bg-black rounded-none fixed inset-0 z-50"
-                : "rounded-[22px] bg-black border-[1.5px] border-[#7655FF]/70"
+                : "rounded-[22px] bg-black border-[1.5px]"
             }`}
             style={{
               boxShadow: !isFullscreen && ambientGlow
-                ? "0 0 22px rgba(118, 85, 255, 0.45), 0 0 45px rgba(255, 114, 158, 0.20), inset 0 0 15px rgba(118, 85, 255, 0.15)"
+                ? `0 0 28px ${ambientPalette.primaryWithAlpha(0.45)}, 0 0 56px ${ambientPalette.secondaryWithAlpha(0.25)}, inset 0 0 15px rgba(118, 85, 255, 0.12)`
                 : !isFullscreen
                 ? "0 0 15px rgba(118, 85, 255, 0.25)"
                 : undefined,
+              borderColor: !isFullscreen && ambientGlow
+                ? ambientPalette.primaryWithAlpha(0.70)
+                : !isFullscreen
+                ? "rgba(118, 85, 255, 0.70)"
+                : "transparent",
+              transition: "box-shadow 1000ms cubic-bezier(0.4, 0, 0.2, 1), border-color 1000ms cubic-bezier(0.4, 0, 0.2, 1)",
             }}
           >
+            {/* Fullscreen Video-Reactive Backlight (Soft diffuse light in letterbox margins) */}
+            {isFullscreen && ambientGlow && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none -z-10 transition-all"
+                style={{
+                  opacity: ambientPalette.intensity * 0.85,
+                  filter: "blur(72px)",
+                  transitionDuration: "1000ms",
+                  transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                  background: `
+                    radial-gradient(circle at 20% 20%, ${ambientPalette.topLeftWithAlpha(0.85)} 0%, transparent 60%),
+                    radial-gradient(circle at 80% 20%, ${ambientPalette.topRightWithAlpha(0.85)} 0%, transparent 60%),
+                    radial-gradient(circle at 50% 50%, ${ambientPalette.primary} 0%, ${ambientPalette.secondary} 45%, ${ambientPalette.tertiary} 80%, transparent 100%)
+                  `,
+                }}
+              />
+            )}
+
             {/* Real HTML5 Video Element */}
             <video
               ref={videoRef}
-              src="/videos/last_train_home.mp4"
-              poster="/assets/hangout/haven_watch_theatre_scene.jpg"
+              key={selectedItem.id}
+              poster={selectedItem.posterUrl || "/assets/hangout/haven_watch_theatre_scene.jpg"}
+              crossOrigin="anonymous"
               className={`w-full h-full ${isFullscreen ? "object-contain bg-black" : "object-cover"}`}
               loop
               playsInline
               onTimeUpdate={handleTimeUpdate}
               onLoadedMetadata={handleLoadedMetadata}
               onClick={togglePlayPause}
-            />
+            >
+              <source src={selectedItem.videoUrl?.replace(/\.mp4$/, ".webm") || "/videos/last_train_home.webm"} type="video/webm" />
+              <source src={selectedItem.videoUrl || "/videos/last_train_home.mp4"} type="video/mp4" />
+            </video>
 
             {/* Floating Live Reactions (Bottom-Left on Video) */}
             <div className="absolute bottom-20 left-7 z-25 pointer-events-none flex flex-col items-start gap-2">
@@ -991,7 +1105,7 @@ export function ActiveWatchRoomView() {
                         Ambient Cinema Glow
                       </span>
                       <button
-                        onClick={() => setAmbientGlow(!ambientGlow)}
+                        onClick={toggleAmbientGlow}
                         className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
                           ambientGlow
                             ? "bg-gradient-to-r from-[#7655FF] to-[#FF729E] shadow-[0_0_12px_rgba(118,85,255,0.5)]"
