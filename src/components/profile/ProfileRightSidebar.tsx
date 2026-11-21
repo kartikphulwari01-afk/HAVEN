@@ -176,12 +176,12 @@ export function ProfileRightSidebar({
           </div>
 
           {/* Large Glowing Purple Flame Artwork (Transparent Alpha PNG) */}
-          <div className="relative w-11 h-12 flex-shrink-0 animate-pulse">
+          <div className="relative w-10 h-11 flex-shrink-0 animate-pulse">
             <Image
               src="/images/profile/streak_flame_transparent.png"
               alt="Streaks Flame"
               fill
-              className="object-contain drop-shadow-[0_2px_10px_rgba(118,85,255,0.4)]"
+              className="object-contain drop-shadow-[0_2px_8px_rgba(118,85,255,0.35)]"
             />
           </div>
         </section>
@@ -223,27 +223,27 @@ export function ProfileRightSidebar({
       </div>
 
       {/* =========================================================================
-          4. Currently Card (~172px height, 3-column horizontal arrangement)
+          4. Currently Card (Compact 3-column horizontal arrangement matching Image 1)
           ========================================================================= */}
-      <section className="relative w-full h-[172px] bg-white border border-haven-border/60 rounded-[24px] p-4 shadow-[0_4px_24px_rgba(118,85,255,0.06)] flex flex-col justify-between overflow-hidden">
+      <section className="relative w-full bg-white border border-haven-border/60 rounded-[24px] p-3.5 shadow-[0_4px_24px_rgba(118,85,255,0.06)] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center gap-1.5 text-haven-text">
+        <div className="flex items-center gap-1.5 text-haven-text mb-2.5">
           <Activity className="w-4 h-4 text-haven-primary" />
-          <h3 className="text-[13.5px] font-bold tracking-tight">Currently</h3>
+          <h3 className="text-[13px] font-bold tracking-tight">Currently</h3>
         </div>
 
         {/* 3 Activity Columns */}
-        <div className="grid grid-cols-3 gap-2.5 h-[116px]">
+        <div className="grid grid-cols-3 gap-2">
           {/* Listening */}
-          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2.5 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
-            <div className="flex items-center gap-1.5 text-haven-secondary">
-              <Headphones className="w-3.5 h-3.5 text-haven-primary" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
+          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
+            <div className="flex items-center gap-1.5 text-haven-secondary mb-1.5">
+              <Headphones className="w-3 h-3 text-haven-primary flex-shrink-0" />
+              <span className="text-[9.5px] font-bold uppercase tracking-wider">
                 Listening
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 shadow-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="relative w-[34px] h-[34px] rounded-lg overflow-hidden flex-shrink-0 shadow-2xs">
                 <Image
                   src={profile.currently.listening.icon || "/images/profile/thumb_listening.png"}
                   alt={profile.currently.listening.title}
@@ -252,29 +252,29 @@ export function ProfileRightSidebar({
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[12px] font-bold text-haven-text truncate block leading-tight">
+                <span className="text-[11.5px] font-bold text-haven-text truncate block leading-tight">
                   {profile.currently.listening.title}
                 </span>
-                <span className="text-[10.5px] text-haven-secondary truncate block leading-tight mt-0.5">
+                <span className="text-[9.5px] text-haven-secondary truncate block leading-tight mt-0.5">
                   {profile.currently.listening.subtitle}
                 </span>
               </div>
-              <div className="w-5 h-5 rounded-full bg-haven-primary/10 text-haven-primary flex items-center justify-center flex-shrink-0">
-                <span className="text-[9px] ml-0.5">▶</span>
+              <div className="w-4.5 h-4.5 rounded-full bg-haven-primary/10 hover:bg-haven-primary hover:text-white text-haven-primary flex items-center justify-center flex-shrink-0 transition-colors">
+                <span className="text-[8px] ml-0.5">▶</span>
               </div>
             </div>
           </div>
 
           {/* Watching */}
-          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2.5 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
-            <div className="flex items-center gap-1.5 text-haven-secondary">
-              <Clapperboard className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
+          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
+            <div className="flex items-center gap-1.5 text-haven-secondary mb-1.5">
+              <Clapperboard className="w-3 h-3 text-amber-500 flex-shrink-0" />
+              <span className="text-[9.5px] font-bold uppercase tracking-wider">
                 Watching
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 shadow-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="relative w-[34px] h-[34px] rounded-lg overflow-hidden flex-shrink-0 shadow-2xs">
                 <Image
                   src={profile.currently.watching.icon || "/images/profile/thumb_watching.png"}
                   alt={profile.currently.watching.title}
@@ -283,10 +283,10 @@ export function ProfileRightSidebar({
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[12px] font-bold text-haven-text truncate block leading-tight">
+                <span className="text-[11.5px] font-bold text-haven-text truncate block leading-tight">
                   {profile.currently.watching.title}
                 </span>
-                <span className="text-[10.5px] text-haven-secondary truncate block leading-tight mt-0.5">
+                <span className="text-[9.5px] text-haven-secondary truncate block leading-tight mt-0.5">
                   {profile.currently.watching.subtitle}
                 </span>
               </div>
@@ -294,15 +294,15 @@ export function ProfileRightSidebar({
           </div>
 
           {/* Playing */}
-          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2.5 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
-            <div className="flex items-center gap-1.5 text-haven-secondary">
-              <Gamepad2 className="w-3.5 h-3.5 text-rose-500" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
+          <div className="bg-haven-primary-subtle/80 border border-haven-border/50 rounded-2xl p-2 flex flex-col justify-between group hover:bg-[#ECE5FC] transition-colors">
+            <div className="flex items-center gap-1.5 text-haven-secondary mb-1.5">
+              <Gamepad2 className="w-3 h-3 text-rose-500 flex-shrink-0" />
+              <span className="text-[9.5px] font-bold uppercase tracking-wider">
                 Playing
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 shadow-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="relative w-[34px] h-[34px] rounded-lg overflow-hidden flex-shrink-0 shadow-2xs">
                 <Image
                   src={profile.currently.playing.icon || "/images/profile/thumb_playing.png"}
                   alt={profile.currently.playing.title}
@@ -311,12 +311,12 @@ export function ProfileRightSidebar({
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[12px] font-bold text-haven-text truncate block leading-tight">
+                <span className="text-[11.5px] font-bold text-haven-text truncate block leading-tight">
                   {profile.currently.playing.title}
                 </span>
                 <div className="flex items-center gap-1 mt-0.5 leading-tight">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_4px_#10B981]" />
-                  <span className="text-[10.5px] text-emerald-600 font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_4px_#10B981] flex-shrink-0" />
+                  <span className="text-[9.5px] text-emerald-600 font-bold truncate">
                     {profile.currently.playing.subtitle}
                   </span>
                 </div>
