@@ -21,6 +21,10 @@ export interface WatchContentItem {
   isFeaturedInLobby?: boolean;
   rating?: string;
   videoUrl?: string;
+  sourceType?: "catalogue" | "personal";
+  assetId?: string;
+  fileName?: string;
+  fileSizeBytes?: number;
 }
 
 export interface WatchRoomState {
@@ -36,7 +40,9 @@ export type PlaybackControlPermission = "host-only" | "everyone";
 
 export interface WatchRoomSettingsState {
   contentId: string | null;
-  contentSource: "catalogue" | "local";
+  contentSource: "catalogue" | "local" | "personal";
+  assetId?: string;
+  fileName?: string;
   contentTitle: string;
   categoryLabel?: string;
   duration?: string;

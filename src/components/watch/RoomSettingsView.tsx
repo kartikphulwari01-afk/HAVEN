@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -30,11 +31,16 @@ import {
 } from "lucide-react";
 import { WATCH_CATALOGUE } from "@/data/watchTogetherData";
 import { WatchContentItem, PlaybackControlPermission } from "@/types/watchTogether";
+import {
+  getPersonalVideo,
+  PersonalVideoAsset,
+} from "@/lib/personalMediaStore";
 
 export interface StoredLocalVideoMeta {
   name: string;
   sizeString: string;
   previewUrl: string;
+  assetId?: string;
 }
 
 export function RoomSettingsView() {
@@ -44,6 +50,8 @@ export function RoomSettingsView() {
   // Content selection states
   const [selectedCatalogueItem, setSelectedCatalogueItem] =
     useState<WatchContentItem | null>(null);
+  const [personalVideoAsset, setPersonalVideoAsset] =
+    useState<PersonalVideoAsset | null>(null);
   const [localVideoMeta, setLocalVideoMeta] =
     useState<StoredLocalVideoMeta | null>(null);
 
@@ -68,32 +76,68 @@ export function RoomSettingsView() {
   useEffect(() => {
     const contentId = searchParams.get("contentId");
     const source = searchParams.get("source");
+    const assetId = searchParams.get("assetId");
 
     if (contentId) {
       const matched = WATCH_CATALOGUE.find((item) => item.id === contentId);
       if (matched) {
         setSelectedCatalogueItem(matched);
+        setPersonalVideoAsset(null);
         setLocalVideoMeta(null);
         setRoomName(`${matched.title} — Watch Party`);
         return;
       }
     }
 
-    if (source === "local") {
-      try {
-        const stored = sessionStorage.getItem("haven_local_video_meta");
-        if (stored) {
-          const meta: StoredLocalVideoMeta = JSON.parse(stored);
-          setLocalVideoMeta(meta);
+    if (assetId || source === "personal" || source === "local") {
+      const loadPersonal = async () => {
+        let loadedAsset: PersonalVideoAsset | null = null;
+        if (assetId) {
+          try {
+            loadedAsset = await getPersonalVideo(assetId);
+          } catch (err) {
+            console.warn("Failed to load personal video from IndexedDB", err);
+          }
+        }
+
+        if (!loadedAsset) {
+          try {
+            const stored = sessionStorage.getItem("haven_local_video_meta");
+            if (stored) {
+              const meta = JSON.parse(stored);
+              if (meta.assetId) {
+                loadedAsset = await getPersonalVideo(meta.assetId);
+              }
+            }
+          } catch {}
+        }
+
+        if (loadedAsset) {
+          setPersonalVideoAsset(loadedAsset);
           setSelectedCatalogueItem(null);
-          // Suggest room name using filename without extension
-          const cleanName = meta.name.replace(/\.[^/.]+$/, "");
+          setLocalVideoMeta(null);
+          const cleanName = loadedAsset.fileName.replace(/\.[^/.]+$/, "");
           setRoomName(`${cleanName} — Watch Party`);
           return;
         }
-      } catch (err) {
-        console.warn("Could not read local video meta from sessionStorage", err);
-      }
+
+        // Fallback to localVideoMeta from sessionStorage if asset not found in IndexedDB
+        try {
+          const stored = sessionStorage.getItem("haven_local_video_meta");
+          if (stored) {
+            const meta: StoredLocalVideoMeta = JSON.parse(stored);
+            setLocalVideoMeta(meta);
+            setSelectedCatalogueItem(null);
+            setPersonalVideoAsset(null);
+            const cleanName = meta.name.replace(/\.[^/.]+$/, "");
+            setRoomName(`${cleanName} — Watch Party`);
+            return;
+          }
+        } catch {}
+      };
+
+      loadPersonal();
+      return;
     }
 
     // Default fallback to "beyond-the-tide" as requested in the reference mockup
@@ -102,6 +146,7 @@ export function RoomSettingsView() {
       WATCH_CATALOGUE[0];
     if (defaultItem) {
       setSelectedCatalogueItem(defaultItem);
+      setPersonalVideoAsset(null);
       setLocalVideoMeta(null);
       setRoomName(`${defaultItem.title} — Watch Party`);
     }
@@ -112,6 +157,12 @@ export function RoomSettingsView() {
     if (selectedCatalogueItem) {
       router.push(
         `/hangout/watch-together/create?contentId=${selectedCatalogueItem.id}`
+      );
+    } else if (personalVideoAsset) {
+      router.push(
+        `/hangout/watch-together/create?source=personal&assetId=${encodeURIComponent(
+          personalVideoAsset.assetId
+        )}`
       );
     } else if (localVideoMeta) {
       router.push(`/hangout/watch-together/create?source=local`);
@@ -154,28 +205,64 @@ export function RoomSettingsView() {
           reactionsEnabled,
           participantListVisible,
           contentId: selectedCatalogueItem?.id || null,
-          contentSource: localVideoMeta ? "local" : "catalogue",
+          contentSource: personalVideoAsset
+            ? "personal"
+            : localVideoMeta
+            ? "local"
+            : "catalogue",
+          assetId: personalVideoAsset?.assetId,
           contentTitle:
-            selectedCatalogueItem?.title || localVideoMeta?.name || "Watch Room",
+            personalVideoAsset?.fileName ||
+            selectedCatalogueItem?.title ||
+            localVideoMeta?.name ||
+            "Watch Room",
+          duration:
+            personalVideoAsset?.durationFormatted ||
+            selectedCatalogueItem?.duration,
+          posterUrl:
+            personalVideoAsset?.thumbnailDataUrl ||
+            selectedCatalogueItem?.posterUrl,
+          sizeString:
+            personalVideoAsset?.sizeString || localVideoMeta?.sizeString,
         })
       );
     } catch (err) {
       console.warn("Failed to store settings in sessionStorage", err);
     }
 
-    // Navigate to Step 3: Invite Friends
+    // Navigate to Step 3: Invite Friends with full source preservation
     const params = new URLSearchParams();
-    if (selectedCatalogueItem?.id) params.set("contentId", selectedCatalogueItem.id);
+    if (selectedCatalogueItem?.id) {
+      params.set("contentId", selectedCatalogueItem.id);
+    } else if (personalVideoAsset) {
+      params.set("source", "personal");
+      params.set("assetId", personalVideoAsset.assetId);
+    } else if (localVideoMeta) {
+      params.set("source", "local");
+    }
     if (roomName.trim()) params.set("roomName", roomName.trim());
     router.push(`/hangout/watch-together/invite?${params.toString()}`);
   };
 
   // Content display variables
   const isCatalogue = Boolean(selectedCatalogueItem);
-  const displayTitle = selectedCatalogueItem?.title || localVideoMeta?.name || "Beyond the Tide";
-  const displayPoster = selectedCatalogueItem?.posterUrl || "/images/watch/beyond_the_tide.jpg";
-  const displayCategory = selectedCatalogueItem?.categoryLabel || "Local Video";
-  const displayDuration = selectedCatalogueItem?.duration || localVideoMeta?.sizeString || "18 min";
+  const displayTitle =
+    personalVideoAsset?.fileName ||
+    selectedCatalogueItem?.title ||
+    localVideoMeta?.name ||
+    "Beyond the Tide";
+  const displayPoster =
+    personalVideoAsset?.thumbnailDataUrl ||
+    selectedCatalogueItem?.posterUrl ||
+    "/images/watch/beyond_the_tide.jpg";
+  const displayCategory = personalVideoAsset
+    ? "Personal Video"
+    : selectedCatalogueItem?.categoryLabel || "Local Video";
+  const displayDuration =
+    personalVideoAsset?.durationFormatted ||
+    selectedCatalogueItem?.duration ||
+    localVideoMeta?.sizeString ||
+    "18 min";
   const displayYear = selectedCatalogueItem?.releaseYear;
 
   return (
@@ -328,7 +415,13 @@ export function RoomSettingsView() {
         <div className="relative z-10 flex items-center gap-5 sm:gap-6 min-w-0">
           {/* Large Thumbnail: ~220x90px with 12px radius */}
           <div className="relative w-[180px] sm:w-[210px] lg:w-[220px] h-[82px] sm:h-[88px] lg:h-[90px] rounded-[12px] overflow-hidden bg-black/60 border border-white/25 flex-shrink-0 shadow-lg">
-            {isCatalogue ? (
+            {personalVideoAsset?.thumbnailDataUrl ? (
+              <img
+                src={personalVideoAsset.thumbnailDataUrl}
+                alt={displayTitle}
+                className="w-full h-full object-cover"
+              />
+            ) : isCatalogue ? (
               <Image
                 src={displayPoster}
                 alt={displayTitle}
@@ -363,17 +456,26 @@ export function RoomSettingsView() {
             <div className="flex items-center gap-3 text-sm sm:text-[15px] lg:text-[16px] text-white/80 font-medium mt-1.5 flex-wrap">
               <span className="flex items-center gap-1.5">
                 <Film className="w-4 h-4 text-[#A78BFA]" />
-                <span>{displayCategory}</span>
+                <span className="font-semibold text-white/95">{displayCategory}</span>
               </span>
               <span className="text-white/40">·</span>
               <span className="flex items-center gap-1.5">
-                {isCatalogue ? (
+                {personalVideoAsset || isCatalogue ? (
                   <Clock className="w-4 h-4 text-[#A78BFA]" />
                 ) : (
                   <HardDrive className="w-4 h-4 text-[#A78BFA]" />
                 )}
                 <span>{displayDuration}</span>
               </span>
+              {personalVideoAsset && (
+                <>
+                  <span className="text-white/40">·</span>
+                  <span className="flex items-center gap-1.5">
+                    <HardDrive className="w-4 h-4 text-[#A78BFA]" />
+                    <span>{personalVideoAsset.sizeString}</span>
+                  </span>
+                </>
+              )}
               {displayYear && (
                 <>
                   <span className="text-white/40">·</span>

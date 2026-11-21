@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -19,29 +20,31 @@ import {
 } from "lucide-react";
 import { WATCH_CATALOGUE } from "@/data/watchTogetherData";
 import { WatchContentItem } from "@/types/watchTogether";
+import {
+  savePersonalVideo,
+  getPersonalVideo,
+  PersonalVideoAsset,
+  formatBytes,
+} from "@/lib/personalMediaStore";
 
 export interface SelectedLocalVideo {
-  file: File;
+  file?: File;
+  assetId?: string;
   name: string;
   sizeString: string;
   previewUrl: string;
+  durationFormatted?: string;
+  thumbnailUrl?: string;
 }
 
-const SUPPORTED_VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
+const SUPPORTED_VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v", ".ogg"];
 const SUPPORTED_MIME_TYPES = [
   "video/mp4",
   "video/webm",
   "video/quicktime",
   "video/x-m4v",
+  "video/ogg",
 ];
-
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 Bytes";
-  const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-}
 
 export function ChooseContentView() {
   const router = useRouter();
@@ -56,8 +59,9 @@ export function ChooseContentView() {
   const [selectedLocalVideo, setSelectedLocalVideo] =
     useState<SelectedLocalVideo | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isProcessingFile, setIsProcessingFile] = useState<boolean>(false);
 
-  // Check URL query parameters for selected catalogue item or local video
+  // Check URL query parameters for selected catalogue item or personal video
   useEffect(() => {
     const contentId = searchParams.get("contentId");
     if (contentId) {
@@ -66,24 +70,61 @@ export function ChooseContentView() {
         setSelectedCatalogueItem(matched);
         // Clear local video if switching from catalogue
         setSelectedLocalVideo((prev) => {
-          if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+          if (prev?.previewUrl && !prev.thumbnailUrl) URL.revokeObjectURL(prev.previewUrl);
           return null;
         });
       }
     } else {
       const source = searchParams.get("source");
-      if (source === "local") {
+      const assetId = searchParams.get("assetId");
+
+      if (assetId) {
+        getPersonalVideo(assetId)
+          .then((asset) => {
+            if (asset) {
+              setSelectedLocalVideo({
+                assetId: asset.assetId,
+                name: asset.fileName,
+                sizeString: asset.sizeString,
+                durationFormatted: asset.durationFormatted,
+                thumbnailUrl: asset.thumbnailDataUrl,
+                previewUrl: asset.thumbnailDataUrl || "",
+              });
+              setSelectedCatalogueItem(null);
+            }
+          })
+          .catch((err) => {
+            console.warn("Could not load personal video by assetId", err);
+          });
+      } else if (source === "personal" || source === "local") {
         try {
           const stored = sessionStorage.getItem("haven_local_video_meta");
           if (stored) {
             const meta = JSON.parse(stored);
-            setSelectedLocalVideo({
-              file: new File([""], meta.name, { type: "video/mp4" }),
-              name: meta.name,
-              sizeString: meta.sizeString || "Local Video",
-              previewUrl: meta.previewUrl || "",
-            });
-            setSelectedCatalogueItem(null);
+            if (meta.assetId) {
+              getPersonalVideo(meta.assetId).then((asset) => {
+                if (asset) {
+                  setSelectedLocalVideo({
+                    assetId: asset.assetId,
+                    name: asset.fileName,
+                    sizeString: asset.sizeString,
+                    durationFormatted: asset.durationFormatted,
+                    thumbnailUrl: asset.thumbnailDataUrl,
+                    previewUrl: asset.thumbnailDataUrl || "",
+                  });
+                  setSelectedCatalogueItem(null);
+                }
+              });
+            } else {
+              setSelectedLocalVideo({
+                name: meta.name,
+                sizeString: meta.sizeString || "Personal Video",
+                previewUrl: meta.previewUrl || meta.thumbnailUrl || "",
+                thumbnailUrl: meta.thumbnailUrl,
+                durationFormatted: meta.durationFormatted,
+              });
+              setSelectedCatalogueItem(null);
+            }
           }
         } catch (err) {
           console.warn("Could not restore local video meta", err);
@@ -95,7 +136,7 @@ export function ChooseContentView() {
   // Clean up object URL on unmount
   useEffect(() => {
     return () => {
-      if (selectedLocalVideo?.previewUrl) {
+      if (selectedLocalVideo?.previewUrl && !selectedLocalVideo.thumbnailUrl) {
         URL.revokeObjectURL(selectedLocalVideo.previewUrl);
       }
     };
@@ -115,7 +156,7 @@ export function ChooseContentView() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -138,27 +179,57 @@ export function ChooseContentView() {
     }
 
     setFileError(null);
+    setIsProcessingFile(true);
 
-    // Revoke prior URL
-    if (selectedLocalVideo?.previewUrl) {
-      URL.revokeObjectURL(selectedLocalVideo.previewUrl);
+    try {
+      // Save directly to IndexedDB, extracting metadata and canvas thumbnail
+      const asset = await savePersonalVideo(file);
+
+      // Clean up previous temporary object URL if any
+      if (selectedLocalVideo?.previewUrl && !selectedLocalVideo.thumbnailUrl) {
+        URL.revokeObjectURL(selectedLocalVideo.previewUrl);
+      }
+
+      setSelectedLocalVideo({
+        file,
+        assetId: asset.assetId,
+        name: asset.fileName,
+        sizeString: asset.sizeString,
+        durationFormatted: asset.durationFormatted,
+        thumbnailUrl: asset.thumbnailDataUrl,
+        previewUrl: asset.thumbnailDataUrl || "",
+      });
+
+      // Save metadata to sessionStorage for fast hydration across routes
+      try {
+        sessionStorage.setItem(
+          "haven_local_video_meta",
+          JSON.stringify({
+            assetId: asset.assetId,
+            name: asset.fileName,
+            sizeString: asset.sizeString,
+            durationFormatted: asset.durationFormatted,
+            thumbnailUrl: asset.thumbnailDataUrl,
+          })
+        );
+      } catch (err) {
+        console.warn("Could not save to sessionStorage", err);
+      }
+
+      // Unselect catalogue item
+      setSelectedCatalogueItem(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to process video file.";
+      console.error("Failed to save personal video:", err);
+      setFileError(message);
+    } finally {
+      setIsProcessingFile(false);
     }
-
-    const previewUrl = URL.createObjectURL(file);
-    setSelectedLocalVideo({
-      file,
-      name: file.name,
-      sizeString: formatBytes(file.size),
-      previewUrl,
-    });
-
-    // Unselect catalogue item
-    setSelectedCatalogueItem(null);
   };
 
   const handleRemoveLocalVideo = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (selectedLocalVideo?.previewUrl) {
+    if (selectedLocalVideo?.previewUrl && !selectedLocalVideo.thumbnailUrl) {
       URL.revokeObjectURL(selectedLocalVideo.previewUrl);
     }
     setSelectedLocalVideo(null);
@@ -178,22 +249,25 @@ export function ChooseContentView() {
     if (selectedCatalogueItem) {
       router.push(`/hangout/watch-together/settings?contentId=${selectedCatalogueItem.id}`);
     } else if (selectedLocalVideo) {
+      const assetId = selectedLocalVideo.assetId || "";
       try {
         sessionStorage.setItem(
           "haven_local_video_meta",
           JSON.stringify({
+            assetId: selectedLocalVideo.assetId,
             name: selectedLocalVideo.name,
             sizeString: selectedLocalVideo.sizeString,
-            previewUrl: selectedLocalVideo.previewUrl,
+            durationFormatted: selectedLocalVideo.durationFormatted,
+            thumbnailUrl: selectedLocalVideo.thumbnailUrl,
           })
         );
       } catch (err) {
         console.warn("Could not save local video meta to sessionStorage", err);
       }
       router.push(
-        `/hangout/watch-together/settings?source=local&name=${encodeURIComponent(
-          selectedLocalVideo.name
-        )}`
+        `/hangout/watch-together/settings?source=personal${
+          assetId ? `&assetId=${encodeURIComponent(assetId)}` : ""
+        }&name=${encodeURIComponent(selectedLocalVideo.name)}`
       );
     }
   };
@@ -529,20 +603,32 @@ export function ChooseContentView() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative w-14 h-9 rounded-lg overflow-hidden bg-black border border-white/20 flex-shrink-0 flex items-center justify-center">
-                    <video
-                      src={selectedLocalVideo.previewUrl}
-                      className="w-full h-full object-cover"
-                      muted
-                      playsInline
-                      preload="metadata"
-                    />
+                    {selectedLocalVideo.thumbnailUrl ? (
+                      <img
+                        src={selectedLocalVideo.thumbnailUrl}
+                        alt={selectedLocalVideo.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <video
+                        src={selectedLocalVideo.previewUrl}
+                        className="w-full h-full object-cover"
+                        muted
+                        playsInline
+                        preload="metadata"
+                      />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-white truncate max-w-[180px] sm:max-w-[220px]">
                       {selectedLocalVideo.name}
                     </h4>
                     <p className="text-xs text-white/60">
-                      {selectedLocalVideo.sizeString} · Local session file
+                      {selectedLocalVideo.sizeString}
+                      {selectedLocalVideo.durationFormatted
+                        ? ` · ${selectedLocalVideo.durationFormatted}`
+                        : ""}{" "}
+                      · Personal Video
                     </p>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -39,9 +40,14 @@ import {
   Crown,
   Share2,
   Clapperboard,
+  HardDrive,
 } from "lucide-react";
 import { WATCH_CATALOGUE } from "@/data/watchTogetherData";
 import { WatchContentItem } from "@/types/watchTogether";
+import {
+  getPersonalVideo,
+  PersonalVideoAsset,
+} from "@/lib/personalMediaStore";
 import {
   AmbientLightEngine,
   AmbientPalette,
@@ -160,6 +166,9 @@ export function ActiveWatchRoomView() {
       WATCH_CATALOGUE[0]
     );
   });
+  const [personalAsset, setPersonalAsset] = useState<PersonalVideoAsset | null>(null);
+  const [personalBlobUrl, setPersonalBlobUrl] = useState<string | null>(null);
+  const [isPersonalMediaMissing, setIsPersonalMediaMissing] = useState<boolean>(false);
   const [roomName, setRoomName] = useState<string>("Last Train Home — Watch Party");
   const [roomCode] = useState<string>("HAV-8K2Q");
 
@@ -307,16 +316,108 @@ export function ActiveWatchRoomView() {
     },
   ]);
 
+  // Revoke personal video Blob URL on unmount
+  useEffect(() => {
+    return () => {
+      if (personalBlobUrl) {
+        URL.revokeObjectURL(personalBlobUrl);
+      }
+    };
+  }, [personalBlobUrl]);
+
   // Load Content and Settings
   useEffect(() => {
     const qContentId = searchParams.get("contentId");
     const qRoomName = searchParams.get("roomName");
+    const qSource = searchParams.get("source");
+    const qAssetId = searchParams.get("assetId");
 
     if (qRoomName) setRoomName(qRoomName);
 
+    // If personal video source or assetId is provided
+    if (qAssetId || qSource === "personal" || qSource === "local") {
+      let resolvedAssetId = qAssetId;
+      if (!resolvedAssetId) {
+        try {
+          const stored = sessionStorage.getItem("haven_watch_room_settings");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed.assetId) resolvedAssetId = parsed.assetId;
+          }
+        } catch {}
+      }
+      if (!resolvedAssetId) {
+        try {
+          const storedLocal = sessionStorage.getItem("haven_local_video_meta");
+          if (storedLocal) {
+            const parsed = JSON.parse(storedLocal);
+            if (parsed.assetId) resolvedAssetId = parsed.assetId;
+          }
+        } catch {}
+      }
+
+      if (resolvedAssetId) {
+        getPersonalVideo(resolvedAssetId)
+          .then((asset) => {
+            if (asset) {
+              setPersonalBlobUrl((prev) => {
+                if (prev) URL.revokeObjectURL(prev);
+                return URL.createObjectURL(asset.blob);
+              });
+              setPersonalAsset(asset);
+              setIsPersonalMediaMissing(false);
+
+              const personalItem: WatchContentItem = {
+                id: asset.assetId,
+                title: asset.fileName,
+                description: `Personal video file · ${asset.sizeString}`,
+                category: "creator-picks",
+                categoryLabel: "Personal Video",
+                duration: asset.durationFormatted,
+                durationMinutes: Math.round(asset.durationSeconds / 60) || 1,
+                posterUrl:
+                  asset.thumbnailDataUrl ||
+                  "/assets/hangout/haven_watch_theatre_scene.jpg",
+                source: asset.sizeString,
+                isPlayable: true,
+                availabilityNotice:
+                  "Personal video loaded from local device storage.",
+                releaseYear: 0,
+                videoUrl: "",
+                sourceType: "personal",
+                assetId: asset.assetId,
+                fileName: asset.fileName,
+                fileSizeBytes: asset.fileSizeBytes,
+              };
+
+              setSelectedItem(personalItem);
+              setCurrentTime(0);
+              if (asset.durationSeconds > 0) {
+                setDuration(asset.durationSeconds);
+              }
+            } else {
+              console.warn(
+                "Personal video asset not found in IndexedDB:",
+                resolvedAssetId
+              );
+              setIsPersonalMediaMissing(true);
+            }
+          })
+          .catch((err) => {
+            console.error("Failed to load personal video from IndexedDB", err);
+            setIsPersonalMediaMissing(true);
+          });
+        return;
+      }
+    }
+
     if (qContentId) {
       const found = WATCH_CATALOGUE.find((i) => i.id === qContentId);
-      if (found) setSelectedItem(found);
+      if (found) {
+        setSelectedItem(found);
+        setPersonalAsset(null);
+        setIsPersonalMediaMissing(false);
+      }
     } else {
       try {
         const stored = sessionStorage.getItem("haven_watch_room_settings");
@@ -394,7 +495,7 @@ export function ActiveWatchRoomView() {
       engine.detach();
       ambientEngineRef.current = null;
     };
-  }, [ambientGlow, selectedItem.id, selectedItem.videoUrl]);
+  }, [ambientGlow, selectedItem.id, selectedItem.videoUrl, personalBlobUrl]);
 
   // Initialize Real-Time Sync Engine
   useEffect(() => {
@@ -731,8 +832,13 @@ export function ActiveWatchRoomView() {
   };
 
   const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
+    if (isNaN(secs) || secs < 0) secs = 0;
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
     const s = Math.floor(secs % 60);
+    if (h > 0) {
+      return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   };
 
@@ -768,9 +874,13 @@ export function ActiveWatchRoomView() {
           <button
             onClick={() =>
               router.push(
-                `/hangout/watch-together/invite?contentId=${selectedItem.id}&roomName=${encodeURIComponent(
-                  roomName
-                )}`
+                personalAsset
+                  ? `/hangout/watch-together/invite?source=personal&assetId=${encodeURIComponent(
+                      personalAsset.assetId
+                    )}&roomName=${encodeURIComponent(roomName)}`
+                  : `/hangout/watch-together/invite?contentId=${selectedItem.id}&roomName=${encodeURIComponent(
+                      roomName
+                    )}`
               )
             }
             className="w-11 h-11 rounded-full bg-[#18112C] border border-[#7655FF]/40 flex items-center justify-center text-white/80 hover:text-white hover:border-[#7655FF]/80 hover:bg-[#20153B] transition-all cursor-pointer shadow-[0_0_15px_rgba(118,85,255,0.2)] active:scale-95 flex-shrink-0"
@@ -899,12 +1009,20 @@ export function ActiveWatchRoomView() {
         <div className="flex items-center gap-4 z-10 min-w-0">
           {/* Thumbnail */}
           <div className="w-[140px] h-[60px] rounded-xl overflow-hidden relative flex-shrink-0 border-2 border-[#7655FF]/50 shadow-[0_0_15px_rgba(118,85,255,0.35)]">
-            <Image
-              src={selectedItem.posterUrl || "/images/watch/last_train_home.jpg"}
-              alt={selectedItem.title}
-              fill
-              className="object-cover"
-            />
+            {personalAsset?.thumbnailDataUrl ? (
+              <img
+                src={personalAsset.thumbnailDataUrl}
+                alt={selectedItem.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <Image
+                src={selectedItem.posterUrl || "/images/watch/last_train_home.jpg"}
+                alt={selectedItem.title}
+                fill
+                className="object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
               <div className="w-7.5 h-7.5 rounded-full bg-black/40 border border-white/40 backdrop-blur-sm flex items-center justify-center shadow-lg">
                 <Play className="w-3 h-3 text-white fill-white ml-0.5" />
@@ -927,11 +1045,23 @@ export function ActiveWatchRoomView() {
                 <Clock className="w-3.5 h-3.5 text-[#A78BFA]" />
                 {selectedItem.duration || "12 min"}
               </span>
-              <span className="text-white/30">•</span>
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#A78BFA]" />
-                {selectedItem.releaseYear || "2024"}
-              </span>
+              {personalAsset ? (
+                <>
+                  <span className="text-white/30">•</span>
+                  <span className="flex items-center gap-1.5">
+                    <HardDrive className="w-3.5 h-3.5 text-[#A78BFA]" />
+                    {personalAsset.sizeString}
+                  </span>
+                </>
+              ) : selectedItem.releaseYear ? (
+                <>
+                  <span className="text-white/30">•</span>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#A78BFA]" />
+                    {selectedItem.releaseYear}
+                  </span>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
@@ -1024,19 +1154,53 @@ export function ActiveWatchRoomView() {
             {/* Real HTML5 Video Element */}
             <video
               ref={videoRef}
-              key={selectedItem.id}
+              key={personalAsset ? personalAsset.assetId : selectedItem.id}
               poster={selectedItem.posterUrl || "/assets/hangout/haven_watch_theatre_scene.jpg"}
-              crossOrigin="anonymous"
+              crossOrigin={personalBlobUrl ? undefined : "anonymous"}
               className={`w-full h-full ${isFullscreen ? "object-contain bg-black" : "object-cover"}`}
               loop
               playsInline
               onTimeUpdate={handleTimeUpdate}
               onLoadedMetadata={handleLoadedMetadata}
               onClick={togglePlayPause}
+              src={personalBlobUrl || selectedItem.videoUrl}
             >
-              <source src={selectedItem.videoUrl?.replace(/\.mp4$/, ".webm") || "/videos/last_train_home.webm"} type="video/webm" />
-              <source src={selectedItem.videoUrl || "/videos/last_train_home.mp4"} type="video/mp4" />
+              {!personalBlobUrl && (
+                <>
+                  <source src={selectedItem.videoUrl?.replace(/\.mp4$/, ".webm") || "/videos/last_train_home.webm"} type="video/webm" />
+                  <source src={selectedItem.videoUrl || "/videos/last_train_home.mp4"} type="video/mp4" />
+                </>
+              )}
             </video>
+
+            {/* Missing Personal Media Recovery Overlay */}
+            {isPersonalMediaMissing && (
+              <div className="absolute inset-0 z-30 bg-[#0B0718]/95 flex flex-col items-center justify-center p-6 text-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-[#FF729E]/20 border border-[#FF729E]/50 flex items-center justify-center text-[#FF729E] shadow-[0_0_30px_rgba(255,114,158,0.3)]">
+                  <Film className="w-8 h-8" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">Personal Video Not Found</h3>
+                  <p className="text-sm text-white/60 max-w-md mt-1.5 leading-relaxed">
+                    The uploaded personal video could not be found on this device storage. Please select a video to begin playback.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 mt-2">
+                  <button
+                    onClick={() => router.push("/hangout/watch-together/create")}
+                    className="px-5 py-2.5 rounded-full bg-[#7655FF] hover:bg-[#8869FF] text-white font-bold text-xs shadow-lg transition-all cursor-pointer"
+                  >
+                    Select Video
+                  </button>
+                  <button
+                    onClick={() => router.push("/hangout/watch-together")}
+                    className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/18 text-white font-bold text-xs transition-all cursor-pointer"
+                  >
+                    Watch Lobby
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Floating Live Reactions (Bottom-Left on Video) */}
             <div className="absolute bottom-20 left-7 z-25 pointer-events-none flex flex-col items-start gap-2">
@@ -1794,9 +1958,13 @@ export function ActiveWatchRoomView() {
         <button
           onClick={() =>
             router.push(
-              `/hangout/watch-together/settings?contentId=${selectedItem.id}&roomName=${encodeURIComponent(
-                roomName
-              )}`
+              personalAsset
+                ? `/hangout/watch-together/settings?source=personal&assetId=${encodeURIComponent(
+                    personalAsset.assetId
+                  )}&roomName=${encodeURIComponent(roomName)}`
+                : `/hangout/watch-together/settings?contentId=${selectedItem.id}&roomName=${encodeURIComponent(
+                    roomName
+                  )}`
             )
           }
           className="h-10 px-5 rounded-full bg-[#1E1438] hover:bg-[#2A1B4D] border border-[#7655FF]/40 hover:border-[#7655FF]/80 text-white font-semibold text-xs flex items-center gap-2.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(118,85,255,0.2)] active:scale-95"
