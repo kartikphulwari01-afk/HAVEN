@@ -846,23 +846,34 @@ export function ActiveWatchRoomView() {
     <div
       ref={roomContainerRef}
       onMouseMove={resetControlsTimer}
-      className="flex-1 h-full bg-[#0B0718] rounded-[24px] lg:rounded-[30px] flex flex-col p-3.5 sm:p-4 lg:p-4 gap-2.5 lg:gap-3 overflow-hidden relative select-none shadow-[0_0_50px_rgba(118,85,255,0.18)] border border-[#7655FF]/40"
+      className="flex-1 h-full bg-[#0B0718] rounded-[24px] lg:rounded-[30px] flex flex-col p-3.5 sm:p-4 lg:p-4 gap-2.5 lg:gap-3 overflow-hidden relative select-none shadow-[0_0_50px_rgba(118,85,255,0.18)] border border-[#7655FF]/40 z-0"
       style={{
         backgroundImage: ambientGlow
-          ? `radial-gradient(circle at 18% 25%, ${ambientPalette.topLeftWithAlpha(0.20)} 0%, transparent 55%), radial-gradient(circle at 82% 25%, ${ambientPalette.topRightWithAlpha(0.18)} 0%, transparent 55%), radial-gradient(circle at 50% 50%, rgba(11, 7, 24, 0.92) 0%, #0B0718 100%)`
+          ? `radial-gradient(circle at 18% 18%, ${ambientPalette.topLeftWithAlpha(0.24)} 0%, transparent 48%),
+             radial-gradient(circle at 82% 18%, ${ambientPalette.topRightWithAlpha(0.22)} 0%, transparent 48%),
+             radial-gradient(circle at 18% 82%, ${ambientPalette.bottomLeftWithAlpha(0.24)} 0%, transparent 48%),
+             radial-gradient(circle at 82% 82%, ${ambientPalette.bottomRightWithAlpha(0.24)} 0%, transparent 48%),
+             radial-gradient(ellipse at 50% 92%, ${ambientPalette.primaryWithAlpha(0.18)} 0%, transparent 55%),
+             radial-gradient(ellipse at 50% 50%, rgba(11, 7, 24, 0.88) 0%, #0B0718 100%)`
           : "radial-gradient(circle at 10% 20%, rgba(118,85,255,0.14) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(255,114,158,0.10) 0%, transparent 50%)",
         transition: "background 1000ms cubic-bezier(0.4, 0, 0.2, 1)",
       }}
     >
-      {/* Dynamic Ambient Room Canvas Aura (Smoothly blended behind all UI panels) */}
+      {/* Dynamic Ambient Room Canvas Aura (Smoothly blended behind all UI panels across entire workspace) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none -z-0 transition-opacity"
+        className="absolute inset-0 pointer-events-none z-0 transition-opacity"
         style={{
           opacity: ambientGlow ? 1 : 0,
           transitionDuration: "1000ms",
           transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-          background: `radial-gradient(ellipse at 35% 38%, ${ambientPalette.primaryWithAlpha(0.18)} 0%, transparent 60%), radial-gradient(ellipse at 75% 65%, ${ambientPalette.secondaryWithAlpha(0.14)} 0%, transparent 65%)`,
+          background: `
+            radial-gradient(ellipse at 25% 20%, ${ambientPalette.topLeftWithAlpha(0.18)} 0%, transparent 55%),
+            radial-gradient(ellipse at 80% 20%, ${ambientPalette.topRightWithAlpha(0.18)} 0%, transparent 55%),
+            radial-gradient(ellipse at 25% 80%, ${ambientPalette.bottomLeftWithAlpha(0.18)} 0%, transparent 55%),
+            radial-gradient(ellipse at 80% 80%, ${ambientPalette.bottomRightWithAlpha(0.18)} 0%, transparent 55%),
+            radial-gradient(ellipse at 50% 50%, ${ambientPalette.primaryWithAlpha(0.14)} 0%, transparent 65%)
+          `,
         }}
       />
       {/* =========================================================================
@@ -992,7 +1003,22 @@ export function ActiveWatchRoomView() {
       {/* =========================================================================
           2. SELECTED CONTENT & SYNC STATUS STRIP (Height: ~88px)
       ========================================================================= */}
-      <section className="w-full h-[88px] min-h-[88px] max-h-[90px] rounded-[20px] bg-[#120A24] border border-[#7655FF]/40 px-5 py-2.5 flex items-center justify-between relative overflow-hidden flex-shrink-0 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
+      <div className="w-full relative flex-shrink-0 z-0">
+        {/* Dedicated Ambient Backlight behind Content Strip */}
+        {ambientGlow && !isFullscreen && (
+          <div
+            aria-hidden="true"
+            className="absolute -inset-3 sm:-inset-4 pointer-events-none rounded-[28px] z-0 transition-all"
+            style={{
+              opacity: ambientPalette.intensity * 0.70,
+              filter: "blur(36px)",
+              transitionDuration: "1000ms",
+              transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+              background: `radial-gradient(ellipse at 30% 50%, ${ambientPalette.topLeftWithAlpha(0.60)} 0%, transparent 65%), radial-gradient(ellipse at 80% 50%, ${ambientPalette.topRightWithAlpha(0.50)} 0%, transparent 65%)`,
+            }}
+          />
+        )}
+        <section className="w-full h-[88px] min-h-[88px] max-h-[90px] rounded-[20px] bg-[#120A24] border border-[#7655FF]/40 px-5 py-2.5 flex items-center justify-between relative z-10 overflow-hidden flex-shrink-0 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
         {/* Bright Popcorn & Cinema Seating Artwork on Right */}
         <div
           className="absolute right-0 top-0 bottom-0 w-[420px] pointer-events-none opacity-95 bg-right bg-cover"
@@ -1079,20 +1105,21 @@ export function ActiveWatchRoomView() {
           </span>
         </div>
       </section>
+      </div>
 
       {/* =========================================================================
           3. MAIN THEATRE SECTION: VIDEO COLUMN (72-73%) & SOCIAL PANEL (27-28%)
       ========================================================================= */}
-      <div className="flex-1 min-h-0 flex gap-3.5 relative">
+      <div className="flex-1 min-h-0 flex gap-3.5 relative z-0">
         {/* -----------------------------------------------------------------------
             LEFT COLUMN (72-73%): CINEMATIC THEATRE PLAYER & REACTION STRIP
         ----------------------------------------------------------------------- */}
-        <div className="flex-1 min-w-0 flex flex-col gap-2.5 h-full min-h-0 relative">
+        <div className="flex-1 min-w-0 flex flex-col gap-2.5 h-full min-h-0 relative z-0">
           {/* Dynamic Video-Synchronized Ambient Cinema Backlight (Layered strictly behind the player) */}
           {ambientGlow && !isFullscreen && (
             <div
               aria-hidden="true"
-              className="absolute -inset-6 sm:-inset-8 lg:-inset-10 pointer-events-none rounded-[36px] -z-10 transition-all"
+              className="absolute -inset-6 sm:-inset-8 lg:-inset-10 pointer-events-none rounded-[36px] z-0 transition-all"
               style={{
                 opacity: ambientPalette.intensity,
                 filter: "blur(60px)",
@@ -1113,7 +1140,7 @@ export function ActiveWatchRoomView() {
           <div
             ref={playerContainerRef}
             onMouseMove={resetControlsTimer}
-            className={`flex-1 min-h-0 relative overflow-hidden flex items-center justify-center group ${
+            className={`flex-1 min-h-0 relative z-10 overflow-hidden flex items-center justify-center group ${
               isFullscreen
                 ? "w-screen h-screen bg-black rounded-none fixed inset-0 z-50"
                 : "rounded-[22px] bg-black border-[1.5px]"
@@ -1694,7 +1721,22 @@ export function ActiveWatchRoomView() {
           {/* =====================================================================
               PARTICIPANT & REACTION STRIP (Height: ~60-62px, Enlaraged Emojis 26px)
           ===================================================================== */}
-          <div className="h-[62px] min-h-[60px] max-h-[62px] rounded-[18px] bg-[#130D26]/90 border border-[#7655FF]/40 px-5 flex items-center justify-between flex-shrink-0 shadow-[0_0_20px_rgba(118,85,255,0.18)]">
+          <div className="w-full relative flex-shrink-0 z-0">
+            {/* Dedicated Ambient Backlight behind Reaction Strip */}
+            {ambientGlow && !isFullscreen && (
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 sm:-inset-4 pointer-events-none rounded-[24px] z-0 transition-all"
+                style={{
+                  opacity: ambientPalette.intensity * 0.70,
+                  filter: "blur(32px)",
+                  transitionDuration: "1000ms",
+                  transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                  background: `radial-gradient(ellipse at 30% 50%, ${ambientPalette.bottomLeftWithAlpha(0.70)} 0%, transparent 65%), radial-gradient(ellipse at 75% 50%, ${ambientPalette.bottomRightWithAlpha(0.60)} 0%, transparent 65%)`,
+                }}
+              />
+            )}
+            <div className="h-[62px] min-h-[60px] max-h-[62px] rounded-[18px] bg-[#130D26]/90 border border-[#7655FF]/40 px-5 flex items-center justify-between relative z-10 shadow-[0_0_20px_rgba(118,85,255,0.18)]">
             {/* Left: EXACT 4 Avatar Cluster (40px) & Watcher Count */}
             <div className="flex items-center gap-3.5">
               <div className="flex items-center -space-x-2.5">
@@ -1754,20 +1796,45 @@ export function ActiveWatchRoomView() {
               </button>
             </div>
           </div>
+          </div>
         </div>
 
         {/* -----------------------------------------------------------------------
             RIGHT COLUMN (27-28%): SOCIAL PANEL (Width: ~368px)
         ----------------------------------------------------------------------- */}
-        <aside className="w-[368px] min-w-[350px] max-w-[380px] flex flex-col h-full min-h-0 rounded-[22px] bg-[#130D26]/90 border border-[#7655FF]/40 p-4 shadow-[0_0_35px_rgba(118,85,255,0.18)] flex-shrink-0 relative overflow-hidden">
-          {/* Subtle bottom-right purple ambient aura */}
-          <div
-            className="absolute -right-8 -bottom-8 w-52 h-52 rounded-full pointer-events-none opacity-25 blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, #7655FF 0%, #FF729E 70%, transparent 100%)",
-            }}
-          />
+        <div className="w-[368px] min-w-[350px] max-w-[380px] h-full min-h-0 flex-shrink-0 relative z-0">
+          {/* Dedicated Ambient Backlight behind Chat & People Panel */}
+          {ambientGlow && !isFullscreen && (
+            <div
+              aria-hidden="true"
+              className="absolute -inset-4 sm:-inset-6 pointer-events-none rounded-[32px] z-0 transition-all"
+              style={{
+                opacity: ambientPalette.intensity * 0.75,
+                filter: "blur(50px)",
+                transitionDuration: "1000ms",
+                transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                background: `
+                  radial-gradient(circle at 60% 25%, ${ambientPalette.topRightWithAlpha(0.70)} 0%, transparent 60%),
+                  radial-gradient(circle at 60% 75%, ${ambientPalette.bottomRightWithAlpha(0.70)} 0%, transparent 60%),
+                  radial-gradient(ellipse at 50% 50%, ${ambientPalette.secondaryWithAlpha(0.40)} 0%, transparent 70%)
+                `,
+              }}
+            />
+          )}
+          <aside className="w-full flex flex-col h-full min-h-0 rounded-[22px] bg-[#130D26]/90 border border-[#7655FF]/40 p-4 shadow-[0_0_35px_rgba(118,85,255,0.18)] relative z-10 overflow-hidden">
+            {/* Dynamic bottom-right ambient aura inside panel */}
+            <div
+              aria-hidden="true"
+              className="absolute -right-8 -bottom-8 w-52 h-52 rounded-full pointer-events-none blur-3xl transition-all"
+              style={{
+                opacity: ambientGlow ? 0.35 : 0.20,
+                transitionDuration: "1000ms",
+                transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                background: ambientGlow
+                  ? `radial-gradient(circle, ${ambientPalette.bottomRightWithAlpha(0.80)} 0%, ${ambientPalette.primaryWithAlpha(0.50)} 70%, transparent 100%)`
+                  : "radial-gradient(circle, #7655FF 0%, #FF729E 70%, transparent 100%)",
+              }}
+            />
 
           {/* Top Segmented Navigation: Chat vs People (Height: ~44px) */}
           <div className="w-full bg-[#0B0718]/90 p-1.5 rounded-full flex gap-1.5 border border-[#7655FF]/30 mb-3.5 flex-shrink-0 z-10">
@@ -1948,12 +2015,32 @@ export function ActiveWatchRoomView() {
             </div>
           )}
         </aside>
+        </div>
       </div>
 
       {/* =========================================================================
           4. BOTTOM ACTION & STATUS BAR (Height: ~68px, 100% Fully Visible)
       ========================================================================= */}
-      <footer className="w-full h-16 min-h-[64px] max-h-[68px] rounded-[18px] bg-[#120B24]/95 border border-[#7655FF]/40 px-6 flex items-center justify-between flex-shrink-0 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
+      <div className="w-full relative flex-shrink-0 z-0">
+        {/* Dedicated Ambient Backlight behind Bottom Action Bar (Extends to bottom edge) */}
+        {ambientGlow && !isFullscreen && (
+          <div
+            aria-hidden="true"
+            className="absolute -inset-4 sm:-inset-5 pointer-events-none rounded-[28px] z-0 transition-all"
+            style={{
+              opacity: ambientPalette.intensity * 0.75,
+              filter: "blur(40px)",
+              transitionDuration: "1000ms",
+              transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+              background: `
+                radial-gradient(circle at 20% 50%, ${ambientPalette.bottomLeftWithAlpha(0.70)} 0%, transparent 60%),
+                radial-gradient(circle at 80% 50%, ${ambientPalette.bottomRightWithAlpha(0.70)} 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 60%, ${ambientPalette.primaryWithAlpha(0.45)} 0%, transparent 70%)
+              `,
+            }}
+          />
+        )}
+        <footer className="w-full h-16 min-h-[64px] max-h-[68px] rounded-[18px] bg-[#120B24]/95 border border-[#7655FF]/40 px-6 flex items-center justify-between relative z-10 shadow-[0_0_25px_rgba(118,85,255,0.16)]">
         {/* Left: Back to Room Settings */}
         <button
           onClick={() =>
@@ -2115,6 +2202,7 @@ export function ActiveWatchRoomView() {
           </button>
         </div>
       </footer>
+      </div>
 
       {/* Voice Notification Alert (Dismissible permission/hardware guidance) */}
       {voiceErrorNotice && (
