@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>503 Service Unavailable — HAVEN</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0E081F;
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      position: relative;
+    }
+    .bg-artwork {
+      position: absolute;
+      inset: 0;
+      background-image: url('/images/errors/havi_lost_in_clouds_clean.jpg');
+      background-size: cover;
+      background-position: left center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(14, 8, 31, 0) 30%, rgba(14, 8, 31, 0.45) 60%, rgba(14, 8, 31, 0.85) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    @media (max-width: 900px) {
+      .bg-overlay {
+        background: rgba(14, 8, 31, 0.70);
+      }
+    }
+    .header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 2.5rem 3rem 1rem;
+      display: flex;
+      align-items: center;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(118, 85, 255, 0.4), rgba(255, 114, 158, 0.3));
+      border: 1px solid rgba(118, 85, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(118, 85, 255, 0.4);
+    }
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .main-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2rem 5rem 2rem 2rem;
+    }
+    .content-box {
+      max-width: 580px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    @media (max-width: 900px) {
+      .main-container {
+        justify-content: center;
+        padding: 2rem;
+      }
+      .content-box {
+        align-items: center;
+        text-align: center;
+      }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: 9999px;
+      background: rgba(24, 16, 50, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(118, 85, 255, 0.6);
+      box-shadow: 0 0 20px rgba(118, 85, 255, 0.35);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 1.25rem;
+    }
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #DFFF68;
+      box-shadow: 0 0 8px #DFFF68;
+    }
+    .heading {
+      font-size: 2.75rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.6);
+    }
+    @media (max-width: 600px) {
+      .heading {
+        font-size: 2.1rem;
+      }
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #A78BFA, #D946EF, #DFFF68);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .description {
+      font-size: 1.1rem;
+      color: rgba(196, 181, 253, 0.9);
+      line-height: 1.6;
+      max-width: 480px;
+      margin-bottom: 2rem;
+    }
+    .button-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .btn-primary {
+      height: 52px;
+      padding: 0 2rem;
+      border-radius: 9999px;
+      background-color: #DFFF68;
+      color: #120B24;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 0 25px rgba(223, 255, 104, 0.45);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      background-color: #d4f855;
+      transform: translateY(-1px);
+      box-shadow: 0 0 35px rgba(223, 255, 104, 0.6);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+    .btn-secondary {
+      height: 52px;
+      padding: 0 2rem;
+      border-radius: 9999px;
+      background: rgba(26, 17, 54, 0.9);
+      border: 1px solid rgba(118, 85, 255, 0.6);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 0 20px rgba(118, 85, 255, 0.25);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      background: rgba(38, 23, 77, 0.95);
+      border-color: #7655FF;
+      transform: translateY(-1px);
+    }
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+    .support-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      color: rgba(196, 181, 253, 0.75);
+    }
+    .support-link {
+      color: #DFFF68;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .support-link:hover {
+      text-decoration: underline;
+    }
+    .footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.35);
+    }
+    /* Floating Sparkles */
+    .sparkle {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: pulse 3s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pure Standalone Background -->
+  <div class="bg-artwork"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Micro particle stars -->
+  <div class="sparkle" style="width:6px;height:6px;background:#DFFF68;box-shadow:0 0 10px #DFFF68;top:25%;right:30%;animation-duration:3s;"></div>
+  <div class="sparkle" style="width:8px;height:8px;background:#FF729E;box-shadow:0 0 12px #FF729E;top:45%;right:18%;animation-duration:4s;animation-delay:1s;"></div>
+  <div class="sparkle" style="width:5px;height:5px;background:#A78BFA;box-shadow:0 0 8px #A78BFA;top:20%;right:45%;animation-duration:2.5s;animation-delay:0.5s;"></div>
+
+  <!-- Top Logo Anchor (Over in-artwork logo) -->
+  <a href="/" class="header-anchor" aria-label="HAVEN Home" title="Return to HAVEN" style="position:absolute;top:2rem;left:2.5rem;width:150px;height:48px;z-index:20;display:block;"></a>
+
+  <!-- Main Error Content -->
+  <main class="main-container">
+    <div class="content-box">
+      <!-- Badge -->
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span>Error 503 · Service Unavailable</span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="heading">
+        HAVEN is taking a<br />
+        <span class="gradient-text">little cloud break.</span>
+      </h1>
+
+      <!-- Description -->
+      <p class="description">
+        Our primary services are temporarily resting for cloud maintenance or connection recovery.
+        Operations will resume automatically shortly.
+      </p>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button onclick="window.location.reload()" class="btn-primary" id="retryBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span id="retryText">Try Again</span>
+        </button>
+
+        <a href="/" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Back to HAVEN</span>
+        </a>
+      </div>
+
+      <!-- Support -->
+      <div class="support-row">
+        <span>Still having trouble?</span>
+        <a onclick="alert('Incident Reference: HAV-503-STANDALONE. Outage recovery is in progress.')" class="support-link">
+          Report a problem &rarr;
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>&copy; <script>document.write(new Date().getFullYear())</script> HAVEN. All rights reserved.</span>
+    <span>Static Standalone Outage Fallback · Active</span>
+  </footer>
+
+  <script>
+    // Smooth retry debouncing
+    const btn = document.getElementById('retryBtn');
+    const txt = document.getElementById('retryText');
+    if (btn) {
+      btn.addEventListener('click', function() {
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+        txt.textContent = 'Reconnecting...';
+        setTimeout(function() {
+          window.location.reload();
+        }, 600);
+      });
+    }
+  </script>
+</body>
+</html>
