@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { HavenGlobalSidebar, HavenNavSection } from "../navigation/HavenGlobalSidebar";
-import { ProfileTopBar } from "./ProfileTopBar";
 import { ProfileHeaderCard } from "./ProfileHeaderCard";
 import { ProfileTabsBar } from "./ProfileTabsBar";
 import { PinnedFeatureCard } from "./PinnedFeatureCard";
@@ -187,29 +186,20 @@ export function PersonalProfileView() {
   };
 
   return (
-    <main className="w-screen h-screen bg-[#100B1B] text-white flex flex-col p-2.5 lg:p-3 overflow-hidden select-none relative">
-      {/* 1. Global Top Navigation Bar */}
-      <ProfileTopBar
-        onSearch={(q) => {
-          if (q.trim()) console.log("Search:", q);
-        }}
-        onNotificationClick={() => showToast("Notifications opened")}
-        onHangoutClick={() => router.push("/hangout")}
-      />
-
-      {/* 2. Main 3-Column Content Body */}
-      <div className="flex-1 w-full flex gap-3 overflow-hidden min-h-0 relative z-10">
-        {/* Left Column: HAVEN Global Navigation Sidebar */}
+    <main className="w-screen h-screen bg-haven-canvas flex items-center justify-center p-2.5 lg:p-3 select-none overflow-hidden">
+      {/* 3-Column Profile Workspace Matching Image 1 Application Layout */}
+      <div className="w-full h-full flex gap-2.5 lg:gap-3 overflow-hidden">
+        {/* Left Column: HAVEN Global Navigation Sidebar (Matching Image 1 Light Theme) */}
         <HavenGlobalSidebar
           activeSection="profile"
-          variant="dark"
+          variant="light"
           onNavigate={handleNavigate}
           onNotificationClick={() => showToast("Notifications opened")}
           onSettingsClick={() => showToast("Settings opened")}
           onProfileClick={() => {}}
         />
 
-        {/* Center Column: Central Profile Feed */}
+        {/* Center Column: Central Profile Feed (Approved Dark Cosmic Stage) */}
         <div className="flex-1 h-full overflow-y-auto no-scrollbar space-y-3 pr-0.5">
           {/* Profile Header Card */}
           <ProfileHeaderCard
@@ -248,8 +238,8 @@ export function PersonalProfileView() {
           />
         </div>
 
-        {/* Right Column: Profile Information Sidebar */}
-        <div className="w-[350px] xl:w-[380px] h-full overflow-y-auto no-scrollbar flex-shrink-0 pl-0.5">
+        {/* Right Column: Profile Information Sidebar (Matching Image 1 Light PLAYMODE Theme) */}
+        <div className="w-[330px] xl:w-[350px] h-full overflow-y-auto no-scrollbar flex-shrink-0 pl-0.5">
           <ProfileRightSidebar
             profile={profile}
             onEditAboutClick={() => setIsEditModalOpen(true)}

@@ -17,7 +17,7 @@ export function PinnedFeatureCard({
   title = "The Zoro Project",
   subtitle = "My anime-themed web experience",
   tag = "Pinned",
-  image = "/images/profile/pinned_card_high.jpg",
+  image = "/images/profile/pinned_card_clean.jpg",
   url = "https://haven.social/zoro",
   onOpenProject,
 }: PinnedFeatureCardProps) {

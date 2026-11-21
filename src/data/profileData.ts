@@ -7,7 +7,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
   havenId: "#HVN-42871",
   isVerified: true,
   avatar: "/images/profile/avatar_kartik.png",
-  coverImage: "/images/profile/zoro_cover_clean.jpg",
+  coverImage: "/images/profile/zoro_cover_perfect.jpg",
   bio: "Builder at heart 💻 | Anime • Tech • Cybersec • Gaming ✨ Currently crafting HAVEN 💜",
   about:
     "A developer, anime lover and a cybersecurity enthusiast. I love building products, editing anime and turning crazy ideas into real projects.",
@@ -103,7 +103,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
     subtitle: "My anime-themed web experience",
     tag: "Pinned",
     url: "https://haven.social/zoro",
-    image: "/images/profile/pinned_card_high.jpg",
+    image: "/images/profile/pinned_card_clean.jpg",
   },
 };
 

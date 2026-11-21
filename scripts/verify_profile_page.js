@@ -12,57 +12,33 @@ async function capture() {
   });
 
   const page = await browser.newPage();
-  await page.setViewport({ width: 1440, height: 860, deviceScaleFactor: 1 });
 
+  // 1. Exact viewport of Image 1 / Image 2 (1024 x 575)
+  await page.setViewport({ width: 1024, height: 575, deviceScaleFactor: 1 });
   console.log('Navigating to http://localhost:3000/profile ...');
   await page.goto('http://localhost:3000/profile', { waitUntil: 'networkidle2' });
+  await new Promise(r => setTimeout(r, 1200));
 
-  // Wait a moment for any client animations / images to settle
-  await new Promise(r => setTimeout(r, 1500));
+  const path1024 = path.join(artifactDir, 'haven_profile_corrected_1024.png');
+  await page.screenshot({ path: path1024 });
+  console.log('Captured 1024x575:', path1024);
 
-  // 1. Capture primary desktop view
-  const primaryPath = path.join(artifactDir, 'haven_profile_desktop_1440.png');
-  await page.screenshot({ path: primaryPath });
-  console.log('Captured:', primaryPath);
+  // 2. Standard desktop viewport (1440 x 860)
+  await page.setViewport({ width: 1440, height: 860, deviceScaleFactor: 1 });
+  await new Promise(r => setTimeout(r, 800));
+  const path1440 = path.join(artifactDir, 'haven_profile_corrected_1440.png');
+  await page.screenshot({ path: path1440 });
+  console.log('Captured 1440x860:', path1440);
 
-  // 2. Set viewport to 1680x945 (widescreen target)
+  // 3. Widescreen desktop viewport (1680 x 945)
   await page.setViewport({ width: 1680, height: 945, deviceScaleFactor: 1 });
-  await new Promise(r => setTimeout(r, 500));
-  const widePath = path.join(artifactDir, 'haven_profile_desktop_1680.png');
-  await page.screenshot({ path: widePath });
-  console.log('Captured:', widePath);
-
-  // 3. Test Fans modal
-  const fansButton = await page.$('button[title="View Fans list"]');
-  if (fansButton) {
-    await fansButton.click();
-    await new Promise(r => setTimeout(r, 500));
-    const fansModalPath = path.join(artifactDir, 'haven_profile_fans_modal.png');
-    await page.screenshot({ path: fansModalPath });
-    console.log('Captured:', fansModalPath);
-
-    // Close modal
-    const closeBtn = await page.$('button svg.lucide-x');
-    if (closeBtn) await closeBtn.click();
-    await new Promise(r => setTimeout(r, 300));
-  }
-
-  // 4. Test Edit Profile modal
-  const editButtons = await page.$$('button');
-  for (const btn of editButtons) {
-    const text = await page.evaluate(el => el.textContent, btn);
-    if (text && text.includes('Edit Profile')) {
-      await btn.click();
-      await new Promise(r => setTimeout(r, 600));
-      const editModalPath = path.join(artifactDir, 'haven_profile_edit_modal.png');
-      await page.screenshot({ path: editModalPath });
-      console.log('Captured:', editModalPath);
-      break;
-    }
-  }
+  await new Promise(r => setTimeout(r, 800));
+  const path1680 = path.join(artifactDir, 'haven_profile_corrected_1680.png');
+  await page.screenshot({ path: path1680 });
+  console.log('Captured 1680x945:', path1680);
 
   await browser.close();
-  console.log('Verification capture complete!');
+  console.log('All verification captures complete!');
 }
 
 capture().catch(err => {

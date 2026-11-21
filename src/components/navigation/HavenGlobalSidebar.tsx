@@ -53,7 +53,7 @@ export function HavenGlobalSidebar({
   onSettingsClick,
   onProfileClick,
 }: HavenGlobalSidebarProps) {
-  const isDark = variant === "dark" || activeSection === "profile";
+  const isDark = variant === "dark";
 
   const navItems: Array<{
     id: HavenNavSection;
@@ -211,10 +211,10 @@ export function HavenGlobalSidebar({
           })}
         </nav>
 
-        {/* My Space Section */}
-        <div className="mt-3 pt-2 border-t border-[#382361]/50">
+        {/* My Space Section - Positioned lower with generous vertical breathing space matching Image 1 */}
+        <div className={`mt-5 pt-3 border-t ${isDark ? "border-[#382361]/50" : "border-haven-border/40"}`}>
           <span
-            className={`text-[11px] font-bold tracking-wider uppercase px-2 mb-1 block ${
+            className={`text-[10.5px] font-bold tracking-wider uppercase px-3 mb-1.5 block ${
               isDark ? "text-[#8E7FA8]" : "text-haven-secondary"
             }`}
           >
@@ -230,16 +230,18 @@ export function HavenGlobalSidebar({
                 <button
                   key={item.id}
                   onClick={() => onNavigate(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-2xl motion-safe:transition-all duration-150 text-[13.5px] font-semibold focus:outline-none ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-1.5 rounded-2xl motion-safe:transition-all duration-150 text-[13.5px] font-semibold focus:outline-none ${
                     isActive
-                      ? "bg-gradient-to-r from-[#8B35FF] to-[#6741FF] text-white shadow-[0_4px_16px_rgba(139,53,255,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)]"
+                      ? isDark
+                        ? "bg-gradient-to-r from-[#8B35FF] to-[#6741FF] text-white shadow-[0_4px_16px_rgba(139,53,255,0.45),inset_0_1px_1px_rgba(255,255,255,0.35)]"
+                        : "bg-gradient-to-r from-[#7B59FF] to-[#6741FF] text-white shadow-[0_6px_20px_-3px_rgba(118,85,255,0.4),inset_0_1px_1px_rgba(255,255,255,0.35)]"
                       : isDark
                       ? "text-[#A294C7] hover:text-white hover:bg-[#201438] motion-safe:hover:translate-x-0.5"
                       : "text-haven-secondary hover:text-haven-text hover:bg-haven-primary-subtle motion-safe:hover:translate-x-1"
                   }`}
                   aria-current={isActive ? "page" : undefined}
                 >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-white" : isDark ? "text-[#A294C7]" : "text-haven-secondary"}`} />
                   <span>{item.label}</span>
 
                   {isActive && (
