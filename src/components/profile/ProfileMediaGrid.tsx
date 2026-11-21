@@ -36,7 +36,7 @@ export function ProfileMediaGrid({
         <div
           key={post.id}
           onClick={() => onPostClick(post)}
-          className="relative aspect-[4/3] rounded-[18px] overflow-hidden border border-[#382361]/80 hover:border-purple-400 shadow-[0_4px_16px_rgba(0,0,0,0.4)] hover:shadow-[0_4px_20px_rgba(139,53,255,0.4)] group cursor-pointer transition-all duration-300"
+          className="relative aspect-[1.38/1] rounded-[20px] overflow-hidden border border-[#382361]/80 hover:border-purple-400 shadow-[0_4px_16px_rgba(0,0,0,0.4)] hover:shadow-[0_4px_20px_rgba(139,53,255,0.4)] group cursor-pointer transition-all duration-300"
           title={post.title}
         >
           {/* Main Visual Image */}

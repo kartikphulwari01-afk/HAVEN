@@ -62,8 +62,8 @@ export function ProfileHeaderCard({
       className="w-full bg-[#171025] border border-[#382361]/70 rounded-[26px] p-3 shadow-[0_10px_35px_rgba(0,0,0,0.5),0_0_20px_rgba(139,53,255,0.06)] relative overflow-hidden select-none"
       aria-label="Profile Header"
     >
-      {/* 1. Cinematic Cover Banner */}
-      <div className="relative w-full h-36 md:h-40 rounded-[20px] overflow-hidden group">
+      {/* 1. Cinematic Cover Banner (~205px height, 4.6:1 aspect ratio) */}
+      <div className="relative w-full h-[185px] md:h-[205px] rounded-[20px] overflow-hidden group">
         <Image
           src={profile.coverImage}
           alt="Profile cover banner"
@@ -76,7 +76,7 @@ export function ProfileHeaderCard({
         <div className="absolute inset-0 rounded-[20px] ring-1 ring-inset ring-white/10 pointer-events-none" />
 
         {/* Change Cover Pill Button */}
-        <div className="absolute top-2.5 right-2.5 z-10">
+        <div className="absolute top-3 right-3 z-10">
           <input
             type="file"
             ref={coverInputRef}
@@ -98,15 +98,16 @@ export function ProfileHeaderCard({
       {/* 2. Main Identity & Statistics Split Row */}
       <div className="relative px-3 pt-2 pb-1 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
         {/* Left Side: Avatar + Details */}
-        <div className="flex items-start gap-4 -mt-14 relative z-10">
-          {/* Circular Glowing Avatar */}
+        <div className="flex items-start gap-4 -mt-[75px] md:-mt-[88px] relative z-10">
+          {/* Circular Glowing Avatar (175–185px footprint) */}
           <div className="relative flex-shrink-0 group">
-            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full p-[3px] bg-gradient-to-tr from-[#8B35FF] via-[#D946EF] to-[#8B35FF] shadow-[0_0_25px_rgba(139,53,255,0.6)]">
-              <div className="w-full h-full rounded-full overflow-hidden border-2 border-[#171025] bg-[#1A112C] relative">
+            <div className="w-[145px] h-[145px] md:w-[172px] md:h-[172px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#8B35FF] via-[#D946EF] to-[#8B35FF] shadow-[0_0_35px_rgba(139,53,255,0.7),0_0_15px_rgba(217,70,239,0.5)]">
+              <div className="w-full h-full rounded-full overflow-hidden border-[3px] border-[#171025] bg-[#1A112C] relative">
                 <Image
                   src={profile.avatar}
                   alt={profile.name}
                   fill
+                  priority
                   className="object-cover"
                 />
               </div>
@@ -122,18 +123,18 @@ export function ProfileHeaderCard({
             />
             <button
               onClick={() => avatarInputRef.current?.click()}
-              className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-[#1F1438] border border-[#8B35FF] hover:bg-[#8B35FF] text-white flex items-center justify-center shadow-md transition-all group-hover:scale-110 focus:outline-none"
+              className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-[#1F1438] border-2 border-[#8B35FF] hover:bg-[#8B35FF] text-white flex items-center justify-center shadow-lg transition-all group-hover:scale-110 focus:outline-none"
               title="Change Profile Photo"
             >
-              <Camera className="w-3.5 h-3.5" />
+              <Camera className="w-4 h-4" />
             </button>
           </div>
 
           {/* Identity Information */}
-          <div className="pt-14 flex-1 min-w-0">
+          <div className="pt-[78px] md:pt-[92px] flex-1 min-w-0">
             {/* Display Name + Verified Badge */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h1 className="text-xl md:text-2xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-xl md:text-[25px] font-black text-white tracking-tight leading-tight">
                 {profile.name}
               </h1>
               {profile.isVerified && (
@@ -179,7 +180,7 @@ export function ProfileHeaderCard({
         </div>
 
         {/* Right Side: Stats Arch Meter + Profile Action Buttons */}
-        <div className="flex flex-col items-center gap-2.5 flex-shrink-0 w-full lg:w-[230px] mt-2 lg:mt-0">
+        <div className="flex flex-col items-center gap-2 flex-shrink-0 w-full lg:w-[350px] mt-2 lg:mt-0">
           {/* Luminous Semi-Circular Arch Meter */}
           <StatsArchMeter
             postsCount={profile.stats.postsCount}
@@ -190,12 +191,12 @@ export function ProfileHeaderCard({
             onPostsClick={onPostsClick}
           />
 
-          {/* Action Buttons Row */}
-          <div className="flex items-center justify-center gap-2 mt-1 w-full">
+          {/* Action Buttons Row Centered Directly Under Arch */}
+          <div className="flex items-center justify-center gap-2.5 mt-1.5 w-full">
             {/* Edit Profile Button */}
             <button
               onClick={onEditProfileClick}
-              className="flex items-center gap-1.5 px-5 py-1.5 rounded-full bg-gradient-to-r from-[#8B35FF] to-[#A94DFF] hover:brightness-110 text-white font-bold text-xs shadow-[0_4px_16px_rgba(139,53,255,0.45)] hover:shadow-[0_4px_22px_rgba(139,53,255,0.65)] active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="flex items-center justify-center gap-1.5 px-6 h-[40px] rounded-full bg-gradient-to-r from-[#8B35FF] to-[#A94DFF] hover:brightness-110 text-white font-bold text-xs shadow-[0_4px_16px_rgba(139,53,255,0.45)] hover:shadow-[0_4px_22px_rgba(139,53,255,0.65)] active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 min-w-[145px]"
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit Profile</span>
@@ -204,7 +205,7 @@ export function ProfileHeaderCard({
             {/* Share Profile Button */}
             <button
               onClick={onShareProfileClick}
-              className="w-8 h-8 rounded-full bg-[#1F1438] border border-[#482B7D] hover:border-purple-400 text-[#D8CDF0] hover:text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 active:scale-95"
+              className="w-[40px] h-[40px] rounded-full bg-[#1F1438] border border-[#482B7D] hover:border-purple-400 text-[#D8CDF0] hover:text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 active:scale-95"
               title="Share Profile"
               aria-label="Share Profile"
             >
@@ -214,7 +215,7 @@ export function ProfileHeaderCard({
             {/* More Options Button */}
             <button
               onClick={onMoreOptionsClick}
-              className="w-8 h-8 rounded-full bg-[#1F1438] border border-[#482B7D] hover:border-purple-400 text-[#D8CDF0] hover:text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 active:scale-95"
+              className="w-[40px] h-[40px] rounded-full bg-[#1F1438] border border-[#482B7D] hover:border-purple-400 text-[#D8CDF0] hover:text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-purple-400 active:scale-95"
               title="More Options"
               aria-label="More Options"
             >

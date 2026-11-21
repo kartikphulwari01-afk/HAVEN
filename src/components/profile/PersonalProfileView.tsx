@@ -238,8 +238,8 @@ export function PersonalProfileView() {
           />
         </div>
 
-        {/* Right Column: Profile Information Sidebar (Matching Image 1 Light PLAYMODE Theme) */}
-        <div className="w-[330px] xl:w-[350px] h-full overflow-y-auto no-scrollbar flex-shrink-0 pl-0.5">
+        {/* Right Column: Profile Information Sidebar (Matching Image 1 Light PLAYMODE Theme ~29-30% ratio) */}
+        <div className="w-[365px] xl:w-[395px] 2xl:w-[410px] h-full overflow-y-auto no-scrollbar flex-shrink-0 pl-0.5">
           <ProfileRightSidebar
             profile={profile}
             onEditAboutClick={() => setIsEditModalOpen(true)}
