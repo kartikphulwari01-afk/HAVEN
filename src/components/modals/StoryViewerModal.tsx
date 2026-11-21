@@ -43,7 +43,7 @@ export function StoryViewerModal({
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
-      aria-label="Story Viewer"
+      aria-label="Haven Viewer"
     >
       <div className="relative w-full max-w-sm h-[620px] bg-haven-text rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-4 border border-white/10">
         {/* Story Progress Bar */}
@@ -77,7 +77,7 @@ export function StoryViewerModal({
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition-colors focus:outline-none"
-            aria-label="Close story"
+            aria-label="Close Haven"
           >
             <X className="w-4 h-4" />
           </button>

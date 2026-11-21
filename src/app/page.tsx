@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   HavenGlobalSidebar,
   HavenNavSection,
@@ -24,6 +25,7 @@ import {
 import { Conversation, Message, ProfileDetails, StoryItem } from "@/types";
 
 export default function HavenDesktopChat() {
+  const router = useRouter();
   const [activeNavSection, setActiveNavSection] = useState<HavenNavSection>("chats");
   const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState<string>("riya");
@@ -176,7 +178,10 @@ export default function HavenDesktopChat() {
         {/* Permanent Shared Global Sidebar (Matches approved ROAM styling) */}
         <HavenGlobalSidebar
           activeSection={activeNavSection}
-          onNavigate={(sec) => setActiveNavSection(sec)}
+          onNavigate={(sec) => {
+            if (sec === "profile") router.push("/profile");
+            else setActiveNavSection(sec);
+          }}
           onCameraClick={() =>
             alert("[Demonstration Action] Camera quick snap preview")
           }
@@ -186,9 +191,7 @@ export default function HavenDesktopChat() {
           onSettingsClick={() =>
             alert("[Demonstration Action] User settings & profile preferences")
           }
-          onProfileClick={() =>
-            alert("[Demonstration Action] Viewing profile of @kartikphulwari")
-          }
+          onProfileClick={() => router.push("/profile")}
         />
 
         {/* Section 1: Chats Interface */}

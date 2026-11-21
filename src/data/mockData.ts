@@ -11,7 +11,7 @@ export const MOCK_STORIES: StoryItem[] = [
   {
     id: "story-you",
     userId: "arjun",
-    userName: "Your Story",
+    userName: "Your Haven",
     userAvatar: "/images/arjun.jpg",
     isOwnStory: true,
     ringGradient: "from-haven-primary to-purple-400",

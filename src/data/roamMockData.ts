@@ -14,7 +14,7 @@ export const ROAM_CURRENT_USER = {
 export const ROAM_STORIES: RoamStory[] = [
   {
     id: "story-your",
-    userName: "Your story",
+    userName: "Your Haven",
     userAvatar: "/images/roam/kartik.jpg",
     ringGradient: "from-haven-primary to-purple-400",
     isOwnStory: true,

@@ -15,12 +15,13 @@ export default function RoamPage() {
           activeSection="roam"
           onNavigate={(sec) => {
             if (sec === "chats") router.push("/");
+            else if (sec === "profile") router.push("/profile");
             else router.push("/" + sec);
           }}
           onCameraClick={() => alert("[Demonstration Action] Camera quick snap preview")}
           onNotificationClick={() => alert("[Demonstration Action] Notifications opened")}
           onSettingsClick={() => alert("[Demonstration Action] Settings opened")}
-          onProfileClick={() => alert("[Demonstration Action] Viewing profile of @kartikphulwari")}
+          onProfileClick={() => router.push("/profile")}
         />
         <RoamView hideSidebar={true} />
       </div>
