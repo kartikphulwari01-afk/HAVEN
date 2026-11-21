@@ -18,7 +18,6 @@ import {
   HavenHangoutIcon,
   HavenSettingsIcon,
   HavenBellIcon,
-  HavenCameraIcon,
 } from "./HavenNavIcons";
 
 export type HavenNavSection =
@@ -48,7 +47,6 @@ export function HavenGlobalSidebar({
   activeSection = "chats",
   onNavigate,
   variant = "light",
-  onCameraClick,
   onNotificationClick,
   onSettingsClick,
   onProfileClick,
@@ -136,11 +134,7 @@ export function HavenGlobalSidebar({
       aria-label="HAVEN Global Navigation"
     >
       {/* 1. Top Section: Brand & Nav Items */}
-      <div
-        className={`p-3.5 pb-2 z-10 relative overflow-y-auto no-scrollbar ${
-          isDark ? "bg-[#160E27]/95" : "bg-white/95"
-        } backdrop-blur-xs`}
-      >
+      <div className="p-3.5 pb-2 z-10 relative overflow-y-auto no-scrollbar">
         {/* Brand Emblem & Wordmark */}
         <div
           onClick={() => onNavigate("chats")}
@@ -209,10 +203,16 @@ export function HavenGlobalSidebar({
               </button>
             );
           })}
+
+          {/* Reserved slot for future navigation option immediately after Hangout */}
+          <div
+            className="w-full h-[34px] rounded-2xl pointer-events-none"
+            aria-hidden="true"
+          />
         </nav>
 
-        {/* My Space Section - Positioned lower with generous vertical breathing space matching Image 1 */}
-        <div className={`mt-5 pt-3 border-t ${isDark ? "border-[#382361]/50" : "border-haven-border/40"}`}>
+        {/* My Space Section - Positioned lower after the reserved slot */}
+        <div className={`mt-2.5 pt-2.5 border-t ${isDark ? "border-[#382361]/50" : "border-haven-border/40"}`}>
           <span
             className={`text-[10.5px] font-bold tracking-wider uppercase px-3 mb-1.5 block ${
               isDark ? "text-[#8E7FA8]" : "text-haven-secondary"
@@ -254,21 +254,23 @@ export function HavenGlobalSidebar({
         </div>
       </div>
 
-      {/* 2. Middle & Lower Section: Scenic Illustration with Traveler & Flight Path */}
-      <div className="flex-1 relative overflow-hidden flex flex-col justify-end select-none min-h-[120px]">
-        {/* Scenic mountain illustration at bottom with cliff traveler */}
-        <div className="absolute inset-x-0 bottom-14 h-48 z-0 overflow-hidden pointer-events-none">
+      {/* 2. Middle & Lower Section: Scenic Illustration with Traveler & Alpha Gradient Mask */}
+      <div className="flex-1 relative overflow-hidden flex flex-col justify-end select-none min-h-[100px]">
+        {/* Scenic mountain illustration with smooth top-to-bottom alpha transition (zero white blur strip) */}
+        <div
+          className="absolute inset-x-0 bottom-14 h-48 z-0 overflow-hidden pointer-events-none"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.12) 18%, rgba(0,0,0,0.5) 38%, rgba(0,0,0,0.85) 62%, rgba(0,0,0,1) 82%, rgba(0,0,0,1) 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.12) 18%, rgba(0,0,0,0.5) 38%, rgba(0,0,0,0.85) 62%, rgba(0,0,0,1) 82%, rgba(0,0,0,1) 100%)",
+          }}
+        >
           <Image
             src="/images/roam/nav_scenic.jpg"
             alt="Scenic mountain landscape"
             fill
             className="object-cover object-bottom"
-          />
-          {/* Top gradient fade */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-t from-transparent via-transparent ${
-              isDark ? "to-[#160E27]" : "to-[#F7F5FF]"
-            }`}
           />
         </div>
 
@@ -354,4 +356,3 @@ export function HavenGlobalSidebar({
     </aside>
   );
 }
-
