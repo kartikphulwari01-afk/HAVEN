@@ -1034,7 +1034,10 @@ export function ActiveWatchRoomView() {
         {/* Left: Thumbnail + Title + Metadata */}
         <div className="flex items-center gap-4 z-10 min-w-0">
           {/* Thumbnail */}
-          <div className="w-[140px] h-[60px] rounded-xl overflow-hidden relative flex-shrink-0 border-2 border-[#7655FF]/50 shadow-[0_0_15px_rgba(118,85,255,0.35)]">
+          <div
+            className="w-[140px] h-[60px] rounded-xl overflow-hidden relative flex-shrink-0 border-2 border-[#7655FF]/50 shadow-[0_0_15px_rgba(118,85,255,0.35)]"
+            style={{ position: "relative", width: 140, height: 60, flexShrink: 0 }}
+          >
             {personalAsset?.thumbnailDataUrl ? (
               <img
                 src={personalAsset.thumbnailDataUrl}
@@ -1258,7 +1261,10 @@ export function ActiveWatchRoomView() {
                   key={reaction.id}
                   className="flex items-center gap-2.5 bg-[#170E30]/95 backdrop-blur-md border border-[#FF729E]/50 rounded-full px-4 py-1.5 shadow-[0_0_25px_rgba(255,114,158,0.45)]"
                 >
-                  <div className="w-6 h-6 rounded-full overflow-hidden border border-white/50 relative">
+                  <div
+                    className="w-6 h-6 rounded-full overflow-hidden border border-white/50 relative flex-shrink-0"
+                    style={{ position: "relative", width: 24, height: 24, flexShrink: 0 }}
+                  >
                     <Image
                       src={reaction.senderAvatar}
                       alt={reaction.senderName}
@@ -1744,6 +1750,7 @@ export function ActiveWatchRoomView() {
                   <div
                     key={friend.id}
                     className="w-[40px] h-[40px] rounded-full overflow-hidden border-2 border-[#130D26] relative shadow-md flex-shrink-0"
+                    style={{ position: "relative", width: 40, height: 40, flexShrink: 0 }}
                   >
                     <Image
                       src={friend.avatar}
@@ -1876,7 +1883,10 @@ export function ActiveWatchRoomView() {
                     <div className="flex items-center justify-between gap-2.5 w-full">
                       <div className="flex items-center gap-2.5 min-w-0">
                         {/* 36px Participant Avatar */}
-                        <div className="w-[36px] h-[36px] rounded-full overflow-hidden border border-[#7655FF]/50 flex-shrink-0 relative shadow-sm">
+                        <div
+                          className="w-[36px] h-[36px] rounded-full overflow-hidden border border-[#7655FF]/50 flex-shrink-0 relative shadow-sm"
+                          style={{ position: "relative", width: 36, height: 36, flexShrink: 0 }}
+                        >
                           <Image
                             src={msg.senderAvatar}
                             alt={msg.senderName}
@@ -1963,7 +1973,10 @@ export function ActiveWatchRoomView() {
               {/* Host User */}
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-[#7655FF]/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-[42px] h-[42px] rounded-full overflow-hidden border-2 border-[#DFFF68] relative shadow">
+                  <div
+                    className="w-[42px] h-[42px] rounded-full overflow-hidden border-2 border-[#DFFF68] relative shadow flex-shrink-0"
+                    style={{ position: "relative", width: 42, height: 42, flexShrink: 0 }}
+                  >
                     <Image
                       src="/images/aarav.jpg"
                       alt="Kartik"
@@ -1991,7 +2004,10 @@ export function ActiveWatchRoomView() {
                   className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5 hover:border-[#7655FF]/35 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-[42px] h-[42px] rounded-full overflow-hidden border border-white/25 relative shadow">
+                    <div
+                      className="w-[42px] h-[42px] rounded-full overflow-hidden border border-white/25 relative shadow flex-shrink-0"
+                      style={{ position: "relative", width: 42, height: 42, flexShrink: 0 }}
+                    >
                       <Image
                         src={friend.avatar}
                         alt={friend.name}
@@ -2330,7 +2346,10 @@ export function ActiveWatchRoomView() {
                     className="flex items-center justify-between p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-[34px] h-[34px] rounded-full overflow-hidden relative">
+                      <div
+                        className="w-[34px] h-[34px] rounded-full overflow-hidden relative flex-shrink-0"
+                        style={{ position: "relative", width: 34, height: 34, flexShrink: 0 }}
+                      >
                         <Image
                           src={friend.avatar}
                           alt={friend.name}
