@@ -112,14 +112,15 @@ export function SparkSetYourVibeView({
       aria-label="SPARK Set Your Vibe"
     >
       {/* =========================================================================
-          1. 2560x1656 High-Resolution Original Anime Landscape Background
+          1. 2560x1440 High-Resolution Pristine Anime Landscape Background
           Features: Midnight purple starry sky, shooting stars, blooming cherry blossom
           branches at top-left, radiant glowing purple crescent moon in soft clouds at
           top-right, layered mountains across reflective lake, distant lights & wildflowers.
+          Zero embedded UI text or artificial bands.
           ========================================================================= */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Image
-          src="/images/spark/spark_vibe_bg_new.jpg"
+          src="/images/spark/spark_vibe_bg_clean.jpg"
           alt="SPARK Dreamy Anime Atmosphere"
           fill
           priority
