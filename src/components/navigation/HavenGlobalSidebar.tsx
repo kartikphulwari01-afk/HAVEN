@@ -16,6 +16,7 @@ import {
   HavenBingeIcon,
   HavenCreateIcon,
   HavenHangoutIcon,
+  HavenSparkIcon,
   HavenSettingsIcon,
   HavenBellIcon,
 } from "./HavenNavIcons";
@@ -27,6 +28,7 @@ export type HavenNavSection =
   | "binge"
   | "create"
   | "hangout"
+  | "spark"
   | "profile"
   | "saved"
   | "collections"
@@ -89,6 +91,11 @@ export function HavenGlobalSidebar({
       id: "hangout",
       label: "Hangout",
       icon: HavenHangoutIcon,
+    },
+    {
+      id: "spark",
+      label: "Spark ✨",
+      icon: HavenSparkIcon,
     },
   ];
 
@@ -203,12 +210,6 @@ export function HavenGlobalSidebar({
               </button>
             );
           })}
-
-          {/* Reserved slot for future navigation option immediately after Hangout */}
-          <div
-            className="w-full h-[34px] rounded-2xl pointer-events-none"
-            aria-hidden="true"
-          />
         </nav>
 
         {/* My Space Section - Positioned lower after the reserved slot */}

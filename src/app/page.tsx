@@ -180,6 +180,7 @@ export default function HavenDesktopChat() {
           activeSection={activeNavSection}
           onNavigate={(sec) => {
             if (sec === "profile") router.push("/profile");
+            else if (sec === "spark") router.push("/spark");
             else setActiveNavSection(sec);
           }}
           onCameraClick={() =>

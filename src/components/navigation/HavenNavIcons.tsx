@@ -597,3 +597,54 @@ export function HavenHangoutIcon({
     </svg>
   );
 }
+
+/**
+ * 8. Spark Icon
+ * A radiant 4-pointed sparkle star with secondary flares matching the SPARK theme.
+ */
+export function HavenSparkIcon({
+  size = 24,
+  isActive = false,
+  className = "",
+}: IconBaseProps) {
+  const primaryFill = isActive ? "#FFFFFF" : "#21183B";
+  const accentFill = isActive ? "#DFFF68" : "#FF52B1";
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 28"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`inline-block flex-shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="spark-nav-active-grad" x1="4" y1="4" x2="24" y2="24">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#F5E8FF" />
+        </linearGradient>
+      </defs>
+
+      {/* Main 4-pointed radiant star spark */}
+      <path
+        d="M 13 3 C 13 8.2 9 12.2 4 12.5 C 9 12.8 13 16.8 13 22 C 13 16.8 17 12.8 22 12.5 C 17 12.2 13 8.2 13 3 Z"
+        fill={isActive ? "url(#spark-nav-active-grad)" : primaryFill}
+        stroke={isActive ? "rgba(255,255,255,0.5)" : "#21183B"}
+        strokeWidth="0.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Secondary accent flare (upper-right) */}
+      <path
+        d="M 21.5 4 C 21.5 6.2 20 7.8 18 8 C 20 8.2 21.5 9.8 21.5 12 C 21.5 9.8 23 8.2 25 8 C 23 7.8 21.5 6.2 21.5 4 Z"
+        fill={accentFill}
+      />
+
+      {/* Heart / Spark satellite spark (lower-left) */}
+      <circle cx="6.5" cy="19.5" r="1.8" fill={accentFill} />
+    </svg>
+  );
+}
+

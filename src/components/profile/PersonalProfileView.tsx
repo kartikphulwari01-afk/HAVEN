@@ -175,6 +175,7 @@ export function PersonalProfileView() {
   const handleNavigate = (section: HavenNavSection) => {
     if (section === "profile") return;
     if (section === "chats") router.push("/");
+    else if (section === "spark") router.push("/spark");
     else if (section === "hangout") router.push("/hangout");
     else if (section === "roam") router.push("/roam");
     else if (section === "communities") router.push("/communities");
