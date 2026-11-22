@@ -2,16 +2,23 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Video, Activity, Heart, Sparkles } from "lucide-react";
 
-export function SparkHomeView() {
+interface SparkHomeViewProps {
+  onFindSpark?: () => void;
+}
+
+export function SparkHomeView({ onFindSpark }: SparkHomeViewProps) {
+  const router = useRouter();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const handleFindSpark = () => {
-    setToastMessage("Finding your vibe match... Spark Matchmaking is coming in Phase 2! ✨");
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 4000);
+    if (onFindSpark) {
+      onFindSpark();
+    } else {
+      router.push("/spark/vibe");
+    }
   };
 
   return (
