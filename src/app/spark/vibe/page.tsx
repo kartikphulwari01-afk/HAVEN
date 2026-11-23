@@ -35,9 +35,7 @@ export default function SparkVibePage() {
         {/* SPARK Set Your Vibe Main Content Area (Exactly 1 full-width area, no extra bars or third column) */}
         <SparkSetYourVibeView
           onBackToHome={() => router.push("/spark")}
-          onContinue={() => {
-            // Placeholder for Panel 3
-          }}
+          onContinue={() => router.push("/spark/matching")}
         />
       </div>
     </main>

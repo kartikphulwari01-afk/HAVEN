@@ -97,13 +97,15 @@ export function SparkSetYourVibeView({
       return;
     }
 
-    setToastMessage("Vibe saved! Preferences stored for Panel 3 (Preferences)... ✨");
+    setToastMessage("Vibe saved! Finding your spark... ✨");
     setTimeout(() => {
       setToastMessage(null);
       if (onContinue) {
         onContinue();
+      } else {
+        router.push("/spark/matching");
       }
-    }, 2800);
+    }, 600);
   };
 
   return (
