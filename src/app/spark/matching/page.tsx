@@ -1,12 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { HavenGlobalSidebar, HavenNavSection } from "@/components/navigation/HavenGlobalSidebar";
 import { SparkMatchingView } from "@/components/spark/SparkMatchingView";
+import { loadSparkPreferences } from "@/lib/sparkStore";
+import { resolveDemoMatch } from "@/lib/sparkMeetingService";
 
 export default function SparkMatchingPage() {
   const router = useRouter();
+
+  // Mock matching service transition: opens Panel 4 (/spark/meet) once demo match resolves
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const prefs = loadSparkPreferences();
+      resolveDemoMatch(prefs);
+      router.push("/spark/meet");
+    }, 3800);
+
+    return () => clearTimeout(timer);
+  }, [router]);
 
   const handleNavigate = (section: HavenNavSection) => {
     if (section === "spark") {
